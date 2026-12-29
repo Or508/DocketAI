@@ -1,4 +1,4 @@
-import type { ChatRequest, FieldUpdateRequest, PortalSignRequest, PortalView } from "@docketai/shared-types";
+import type { ChatRequest, FieldUpdateRequest, PortalDeclineRequest, PortalSignRequest, PortalView } from "@docketai/shared-types";
 
 import { ApiError, detailFrom, readEventStream } from "@/lib/api";
 
@@ -28,6 +28,10 @@ export const portalApi = {
   setField: (token: string, key: string, value: string) => {
     const body: FieldUpdateRequest = { key, value };
     return request<PortalView>(`${root(token)}/fields`, { method: "POST", body: JSON.stringify(body) });
+  },
+  decline: (token: string, key: string) => {
+    const body: PortalDeclineRequest = { key };
+    return request<PortalView>(`${root(token)}/decline`, { method: "POST", body: JSON.stringify(body) });
   },
   streamChat: (token: string, message: string, onDelta: (text: string) => void) => {
     const body: ChatRequest = { message };

@@ -68,7 +68,7 @@ export function DocumentRequest({
   return (
     <section className={embedded ? "border-t border-ink/10 pt-4" : "rounded-lg border border-ink/15 bg-white p-5 shadow-card"}>
       <h3 className={embedded ? "text-sm font-bold text-tide" : "font-serif text-2xl"}>בקש מסמכים מהלקוח (קישור העלאה מהנייד)</h3>
-      <p className="mt-1 text-sm text-ink">שולחים ללקוח קישור להעלאת תעודת זהות, ארנונה או אישור בנק ישירות לתיק.</p>
+      <p className="mt-1 text-sm text-ink">שולחים ללקוח קישור להעלאת המסמכים שחסרים בתיק.</p>
       <div className="mt-4 flex flex-wrap gap-2">
         <Button type="button" disabled={busy} onClick={() => void createLink()}>
           {busy ? "יוצרים קישור…" : url ? "קישור העלאה חדש" : "בקש מסמכים מהלקוח (קישור העלאה מהנייד)"}

@@ -1,7 +1,6 @@
 import { PublicBrand } from "@/app/verify/public-brand";
 
 import { LegalFooter } from "./legal-footer";
-import { isDraft } from "./operator";
 
 /** The shared frame of the privacy, terms and accessibility pages: header, title, date, body, footer. */
 export function LegalFrame({ title, updated, children }: { title: string; updated: string; children: React.ReactNode }) {
@@ -15,11 +14,9 @@ export function LegalFrame({ title, updated, children }: { title: string; update
       </a>
       <PublicBrand />
       <main id="content" className="mx-auto max-w-3xl px-4 py-10">
-        {isDraft() ? (
-          <p role="note" className="mb-6 rounded-md border border-amberink bg-[#fbf3e4] px-4 py-3 text-sm font-semibold text-[#4a3208]">
-            טיוטה: פרטי המפעיל עוד לא הושלמו והנוסח טרם נבדק על ידי עורך דין.
-          </p>
-        ) : null}
+        <p role="note" className="mb-6 rounded-md border border-amberink bg-[#fbf3e4] px-4 py-3 text-sm font-semibold text-[#4a3208]">
+          דמו להצגה. זה לא אתר של עסק רשום, ואין להעלות אליו מידע אמיתי.
+        </p>
         <h1 className="font-serif text-4xl leading-tight">{title}</h1>
         <p className="mt-2 text-sm text-mist">עודכן לאחרונה: {updated}</p>
         <div className="legal-text mt-8 space-y-8 text-base leading-8">{children}</div>

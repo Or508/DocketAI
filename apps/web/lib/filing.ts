@@ -26,6 +26,9 @@ export const PROCESS_LABEL: Record<string, string> = {
   "Botulinum toxin injection consent": "הסכמה מדעת להזרקת בוטוקס",
   dental_ct_consent: "הסכמה לצילום CT",
   "Dental CT scan consent": "הסכמה לצילום CT",
+  disability_claim: "תביעה לקצבת נכות",
+  "Disability claim documents": "תביעה לקצבת נכות",
+  "תביעה לקצבת נכות": "תביעה לקצבת נכות",
 };
 
 export type ProcessFamily = "bl_6101" | "onboarding" | "real_estate" | "other";
@@ -96,6 +99,8 @@ export const FIELD_LABEL: Record<string, string> = {
   address_he: "כתובת",
   phone: "טלפון נייד",
   email: "דוא״ל",
+  marital_status: "מצב משפחתי",
+  address: "מקום מגורים",
   bank_name: "בנק",
   bank_branch: "סניף",
   bank_account: "חשבון",

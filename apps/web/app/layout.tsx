@@ -11,8 +11,8 @@ const heebo = Heebo({
 });
 
 export const metadata: Metadata = {
-  title: "ארון תיוק ובקרת מסמכים",
-  description: "תיק לקוח, מילוי טופס, בדיקת פרטים אישיים וחתימה דיגיטלית.",
+  title: "DocFlow",
+  description: "קישור אחד. הלקוח משלים מה שחסר וחותם. המשרד מקבל תיק מלא.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

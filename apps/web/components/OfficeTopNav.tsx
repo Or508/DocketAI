@@ -274,7 +274,7 @@ function Brand() {
         <FolderOpen className="h-[18px] w-[18px]" />
       </span>
       <span dir="ltr" className="text-base font-bold tracking-tight text-ink">
-        DocketFlow
+        DocFlow
       </span>
       <span aria-hidden className="hidden h-5 w-px bg-line min-[1360px]:block" />
       <span className="hidden text-sm text-mist min-[1360px]:inline">מערכת תיקים וחתימות</span>

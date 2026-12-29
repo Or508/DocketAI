@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 const ALLOWED: Record<string, Set<string>> = {
   GET: new Set(["", "preview", "signed-document", "certificate"]),
-  POST: new Set(["fields", "chat/stream", "sign", "documents"]),
+  POST: new Set(["fields", "chat/stream", "sign", "documents", "decline"]),
 };
 
 async function proxy(request: Request, context: { params: Promise<{ token: string; path?: string[] }> }) {

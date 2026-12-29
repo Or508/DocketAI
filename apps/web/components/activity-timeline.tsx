@@ -31,6 +31,7 @@ const LABELS: Record<string, string> = {
   signing_link_revoked: "קישור חתימה בוטל והתיק הוחזר לעריכה",
   intake_link_created: "נוצר קישור להעלאת מסמכים עבור הלקוח",
   client_intake_uploaded: "הלקוח העלה מסמכים מרחוק לתיק",
+  field_declined: "הלקוח השאיר פרט ריק",
   signature_invalidated: "החתימה בוטלה",
 };
 

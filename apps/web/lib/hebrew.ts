@@ -71,6 +71,8 @@ export function hebrewDetail(status: number, detail: string): string {
   if (/signed copy is not available/i.test(text)) {
     return "העותק החתום עדיין לא זמין. נסו שוב בעוד רגע.";
   }
+  if (/no form to load/i.test(text)) return "לסוג התיק הזה אין טופס מוכן בשרת.";
+  if (/not ready for a signer/i.test(text)) return "אפשר לשלוח קישור לחתימה רק אחרי שהמסמכים בתיק.";
   if (status === 400) return "הפרט לא נשמר. בדקו את הערך ונסו שוב.";
   if (status === 409) return "אי אפשר להמשיך כל עוד התיק לא מוכן לחתימה.";
   if (HEBREW.test(text)) return text;

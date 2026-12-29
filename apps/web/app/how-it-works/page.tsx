@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import { HowItWorksScreen } from "./how-it-works-screen";
 
 export const metadata: Metadata = {
-  title: "איך DocketFlow עובד — מסמכים, טופס וחתימה בתיק אחד",
+  title: "איך DocFlow עובד — ייפוי כוח חתום בלי להגיע למשרד",
   description:
-    "המשרד מקבל את המסמכים של הלקוח, המערכת מזהה מה חסר, ממלאת את הטופס מתוך המסמכים ושולחת לחתימה דיגיטלית עם תיעוד מלא. כולל הדגמה וקבצים לדוגמה.",
+    "דוגמה ממשרד עורכי דין: שמים את ייפוי הכוח בתיק, שולחים ללקוח קישור, הוא עונה בצ׳אט ומעלה דף שחסר, המערכת ממלאת רק ממה שנמסר, עורכת הדין מתקנת והלקוח חותם מרחוק.",
 };
 
 // Public: no office session is read or needed. Everything on this page is invented sample data.

@@ -48,12 +48,20 @@ export function SignatureForm({
   notice,
   alert,
   onSign,
+  actionLabel = "אישור וחתימה",
+  busyLabel = "חותמים…",
+  caption,
+  clearLabel,
 }: {
   busy: boolean;
   consentLabel?: string;
   notice?: string;
   alert?: string | null;
   onSign: (pngDataUrl: string) => Promise<void>;
+  actionLabel?: string;
+  busyLabel?: string;
+  caption?: string;
+  clearLabel?: string;
 }) {
   const pad = useRef<SignaturePadHandle>(null);
   const sending = useRef(false);
@@ -63,6 +71,7 @@ export function SignatureForm({
   const [hasInk, setHasInk] = useState(false);
   const [accepted, setAccepted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [typedName, setTypedName] = useState("");
 
   function syncInk() {
     const issue = pad.current ? pad.current.issue() : "נא לחתום חתימה מלאה.";
@@ -86,8 +95,23 @@ export function SignatureForm({
 
   return (
     <div>
+      {caption ? <p className="mb-2 text-sm font-semibold">{caption}</p> : null}
+      <label className="mb-3 block text-sm leading-6">
+        <span className="font-semibold">או כתבו את השם</span>
+        <input
+          value={typedName}
+          dir="auto"
+          className="mt-1 min-h-11 w-full rounded-md border border-line bg-white px-3"
+          onChange={(event) => {
+            setTypedName(event.target.value);
+            setPadError(null);
+            setPreview(null);
+          }}
+        />
+      </label>
       <SignaturePad
         ref={pad}
+        clearLabel={clearLabel}
         onChange={() => {
           setPreview(null);
           syncInk();
@@ -129,15 +153,18 @@ export function SignatureForm({
         <Button
           type="button"
           className="min-h-11 w-full"
-          disabled={busy || submitting || !hasInk || (consentLabel ? !accepted : false)}
+          disabled={busy || submitting || (typedName.trim().length < 2 && !hasInk) || (consentLabel ? !accepted : false)}
           onClick={() => {
-            const issue = pad.current?.issue();
-            if (issue) {
-              setPadError(issue);
-              setHasInk(false);
-              return;
+            const named = typedName.trim();
+            const png = named.length >= 2 ? nameToPng(named) : pad.current?.png() ?? "";
+            if (named.length < 2) {
+              const issue = pad.current?.issue();
+              if (issue) {
+                setPadError(issue);
+                setHasInk(false);
+                return;
+              }
             }
-            const png = pad.current?.png() ?? "";
             if (sending.current || !png) return;
             sending.current = true;
             setSubmitting(true);
@@ -148,9 +175,26 @@ export function SignatureForm({
             });
           }}
         >
-          {busy || submitting ? "חותמים…" : "אישור וחתימה"}
+          {busy || submitting ? busyLabel : actionLabel}
         </Button>
       </div>
     </div>
   );
+}
+
+function nameToPng(name: string): string {
+  const canvas = document.createElement("canvas");
+  canvas.width = 640;
+  canvas.height = 160;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return "";
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "#16130f";
+  ctx.font = "64px 'Segoe UI', Arial, sans-serif";
+  ctx.direction = "rtl";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(name, canvas.width / 2, canvas.height / 2);
+  return canvas.toDataURL("image/png");
 }

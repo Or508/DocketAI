@@ -15,7 +15,7 @@ export function PublicBrand({ frame = "max-w-3xl px-4" }: { frame?: string }) {
             <FolderOpen className="h-[18px] w-[18px]" />
           </span>
           <span dir="ltr" className="text-base font-bold tracking-tight text-ink">
-            DocketFlow
+            DocFlow
           </span>
         </span>
         <span className="flex items-center gap-1.5 text-xs font-medium text-mist">

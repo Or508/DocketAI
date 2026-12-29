@@ -63,7 +63,7 @@ export function SmartDropzone({
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className={compact ? "text-sm font-semibold" : "font-serif text-2xl"}>העלאה חכמה מרוכזת (זרוק ת"ז, ארנונה ואישור בנק יחד)</h2>
+          <h2 className={compact ? "text-sm font-semibold" : "font-serif text-2xl"}>העלאה מרוכזת (כמה מסמכים יחד)</h2>
           {compact ? null : <p className="mt-1 text-sm text-ink">אפשר לבחור או לגרור כמה קבצים יחד. המערכת ממיינת כל קובץ למגירה המתאימה.</p>}
         </div>
         <label className={`inline-flex cursor-pointer items-center rounded-md bg-tide font-semibold text-white ${compact ? "h-8 px-3 text-xs" : "h-11 px-4 text-sm"}`}>

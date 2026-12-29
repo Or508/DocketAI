@@ -17,8 +17,8 @@ export type SignaturePadHandle = {
   width: () => number;
 };
 
-export const SignaturePad = forwardRef<SignaturePadHandle, { onChange?: () => void }>(function SignaturePad(
-  { onChange },
+export const SignaturePad = forwardRef<SignaturePadHandle, { onChange?: () => void; clearLabel?: string }>(function SignaturePad(
+  { onChange, clearLabel = "ניקוי" },
   ref,
 ) {
   const frameRef = useRef<HTMLDivElement>(null);
@@ -82,7 +82,7 @@ export const SignaturePad = forwardRef<SignaturePadHandle, { onChange?: () => vo
           ביטול קו
         </Button>
         <Button type="button" variant="ghost" className="min-h-11 min-w-11" onClick={clear}>
-          ניקוי
+          {clearLabel}
         </Button>
       </div>
     </div>

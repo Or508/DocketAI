@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityTimeline } from "@/components/activity-timeline";
 import { InternalNotes } from "@/components/internal-notes";
 import { AuditCard } from "@/components/audit-card";
+import { ChatPanel } from "@/components/chat-panel";
 import { FieldVerification } from "@/components/field-verification";
 import { FilingSlots } from "@/components/filing-slots";
 import { FillReportList } from "@/components/fill-report";
@@ -427,6 +428,7 @@ export function CaseWorkspaceView({ caseId }: { caseId: string }) {
             ) : null
           }
         />
+        <ChatPanel workspace={workspace} />
         <FieldVerification
           processKey={workspace.process.key}
           process={workspace.process}

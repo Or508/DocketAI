@@ -1,8 +1,7 @@
-// The one place for the details the legal pages quote. Fill every "[...]" before real clients use the site:
-// until then each legal page shows a "draft" banner (see legal-frame.tsx).
-// The texts themselves still need a lawyer's review (docs/deploy/render.md, "before real client data").
+// Kept for a future registered business. The demo pages do not quote these blanks.
+// The live site is a presentation, and each legal page says so.
 export const OPERATOR = {
-  // The legal entity that runs DocketFlow, and its registration number (ח.פ. or ע.מ.).
+  // The legal entity that runs DocFlow, and its registration number (ח.פ. or ע.מ.).
   name: "[שם העסק]",
   registration: "[ח.פ. / ע.מ.]",
   address: "[כתובת למשלוח דואר]",
@@ -17,9 +16,9 @@ export const OPERATOR = {
 
 // The date each page was last changed. Update it with every change to that page's text.
 export const UPDATED = {
-  privacy: "21 בנובמבר 2026",
-  terms: "21 בנובמבר 2026",
-  accessibility: "21 בנובמבר 2026",
+  privacy: "5 בדצמבר 2026",
+  terms: "5 בדצמבר 2026",
+  accessibility: "5 בדצמבר 2026",
 } as const;
 
 export function isDraft(): boolean {
