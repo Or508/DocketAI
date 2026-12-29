@@ -71,6 +71,43 @@ def _events(body: str) -> list[tuple[str, str]]:
     return found
 
 
+def test_a_client_statement_fills_the_disability_form(client: TestClient) -> None:
+    created = client.post(
+        "/cases",
+        json={
+            "name": "תביעה לקצבת נכות — אורי בן דוד",
+            "process_key": "disability_claim",
+            "client_name": "אורי בן דוד",
+        },
+    )
+    assert created.status_code == 201, created.text
+    case_id = created.json()["id"]
+    replied = client.post(
+        f"/cases/{case_id}/chat",
+        json={
+            "message": (
+                "שם אורי\nשם משפחה בן דוד\nתז 123456782\nפלאפון 052-1234567\n"
+                "מצב משפחתי נשוי\nדוא״ל ori.bendavid@example.com\nמקום מגורים רחוב הנביאים 12, ירושלים"
+            )
+        },
+    )
+    assert replied.status_code == 200, replied.text
+    body = replied.json()
+    assert body["field_values"]["first_name"] == "אורי"
+    assert body["field_values"]["last_name"] == "בן דוד"
+    assert body["field_values"]["national_id"] == "123456782"
+    assert body["field_values"]["marital_status"] == "נשוי"
+    assert body["field_values"]["phone"] == "0521234567"
+    assert body["field_values"]["email"] == "ori.bendavid@example.com"
+    assert body["field_values"]["address"] == "רחוב הנביאים 12, ירושלים"
+    assert body["missing_fields"] == []
+    reply = body["messages"][-1]["content"]
+    assert "רשמתי: שם פרטי, שם משפחה, מספר זהות, טלפון נייד, דוא״ל, מצב משפחתי, מקום מגורים." in reply
+    assert "כל הפרטים הנדרשים נרשמו" in reply
+    assert "Recorded" not in reply
+    assert "What is" not in reply
+
+
 def test_unconfigured_stream_sends_the_recorded_reply(client: TestClient) -> None:
     case_id = _case(client)
     response = client.post(f"/cases/{case_id}/chat/stream", json={"message": "Dana Cohen"})

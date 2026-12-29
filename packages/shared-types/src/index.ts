@@ -370,6 +370,23 @@ export interface PortalView {
   consent_text: string;
   seal: PortalSeal | null;
   office: OfficeContact | null;
+  /** Field key -> short Hebrew reason, for each field the client declined on this link and that is still empty. */
+  empty_reasons: Record<string, string>;
+  /** Field keys whose current value was last set by the office. Mark these «עודכן על ידי». */
+  office_edits: string[];
+  /** Pages the case still lacks, by their Hebrew label (the reminder's words). Empty when nothing is missing. */
+  missing_pages: PortalMissingPage[];
+}
+
+/** One page the client can still upload, named the way the reminder names it. */
+export interface PortalMissingPage {
+  type_key: string;
+  label: string;
+}
+
+/** POST /portal/decline: «אין לי את זה כרגע». The field stays empty and is not asked again on this link. */
+export interface PortalDeclineRequest {
+  key: string;
 }
 
 export interface PortalSignRequest {

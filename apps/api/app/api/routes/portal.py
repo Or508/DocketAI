@@ -14,9 +14,9 @@ from app.domain.signing_links import link_state
 from app.models.case import Case
 from app.models.signing_link import SigningLink
 from app.schemas.chat import ChatRequest, FieldUpdateRequest
-from app.schemas.portal import PortalSignRequest, PortalView
+from app.schemas.portal import PortalDeclineRequest, PortalSignRequest, PortalView
 from app.services.chat_stream import iter_chat_stream
-from app.services.portal_service import PortalService
+from app.services.portal_service import PortalService, declined_keys
 
 router = APIRouter(prefix="/portal", tags=["portal"])
 _STREAM_HEADERS = {"Cache-Control": "no-store", "X-Accel-Buffering": "no"}
@@ -62,6 +62,21 @@ async def portal_fields(
     return await service.present(current, stored)
 
 
+@router.post("/decline", response_model=PortalView)
+async def portal_decline(
+    payload: PortalDeclineRequest,
+    opened: tuple[SigningLink, Case, PortalService] = Depends(_open_link),
+) -> PortalView:
+    """«אין לי את זה כרגע»: the field stays empty, gets a reason, and is not asked again on this link."""
+    link, case, service = opened
+    link_id, case_id = link.id, case.id
+    await service.decline(link, case, payload)
+    stored = await service.cases._get_case(case_id)
+    current = await service.session.get(SigningLink, link_id)
+    assert current is not None
+    return await service.present(current, stored)
+
+
 @router.post("/documents", response_model=PortalView)
 async def portal_documents(
     file: UploadFile = File(...),
@@ -86,6 +101,7 @@ async def portal_chat(
 ) -> StreamingResponse:
     link, case, service = opened
     link_id = link.id
+    skip = frozenset(declined_keys(link))
     await service.consume_chat_turn(link)
 
     async def render(case_service, case_id: UUID) -> BaseModel:
@@ -104,6 +120,7 @@ async def portal_chat(
             render=render,
             reject_if_signed=True,
             source="client",
+            skip=skip,
         ),
         media_type="text/event-stream",
         headers=_STREAM_HEADERS,

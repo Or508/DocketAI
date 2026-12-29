@@ -31,6 +31,7 @@ DEFAULT_PROFESSION = "law"
 _PROCESS_PROFESSIONS: dict[str, tuple[str, ...]] = {
     "bl_6101": ("law",),
     "real_estate": ("law",),
+    "disability_claim": ("law",),
     "onboarding": ("law", "accounting"),
     "employee_onboarding": ("law", "accounting"),
     **{key: ("dental_clinic",) for key in DENTAL_KEYS},

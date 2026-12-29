@@ -703,6 +703,97 @@ PROCESSES = (
 )
 
 
+
+# ---------------------------------------------------------------------------------------------
+# A general disability claim (National Insurance, form BL/7801): only the pages the client hands in.
+# The form itself stays the National Insurance's: it is not copied, drawn, or filled here. Nothing is read from these pages.
+# ---------------------------------------------------------------------------------------------
+
+DISABILITY_CLAIM = "disability_claim"
+
+
+def _claim_page(type_key: str, label: str, label_he: str, description: str) -> dict:
+    return {
+        "type_key": type_key,
+        "label": label,
+        "label_he": label_he,
+        "description": description,
+        "min_count": 1,
+    }
+
+
+def _claim_field(key: str, label: str, label_he: str, field_type: str, rtl: bool, purpose_he: str, purpose_en: str) -> dict:
+    return {
+        "key": key,
+        "label": label,
+        "label_he": label_he,
+        "field_type": field_type,
+        "pdf_field_name": key,
+        "required": True,
+        "rtl": rtl,
+        "provenance": _provenance(
+            "מסמכים לתביעת נכות",
+            "disability claim documents",
+            "פרטי התובע",
+            "claimant details",
+            purpose_he,
+            purpose_en,
+        ),
+    }
+
+
+PROCESSES = (
+    *PROCESSES,
+    ProcessSeed(
+        key=DISABILITY_CLAIM,
+        name="תביעה לקצבת נכות",
+        description="הדפים שהלקוח מגיש לתביעת נכות כללית. טופס הביטוח הלאומי אינו חלק מהם.",
+        # An office cover drawn by TemplateFactory. Not form BL/7801.
+        template_filename="disability-claim-cover-v2.pdf",
+        layout={
+            "page_index": 0,
+            "signature_rect": signature_rect(),
+            "signature_labels": ["חתימת הלקוח"],
+        },
+        # In the order the claim lists them. A new key for the ID: `id_copy` carries other screens' labels.
+        required_documents=[
+            _claim_page("claimant_id", "ID card and appendix", "צילום תעודת זהות וספח",
+                        "The claimant's identity card with its appendix."),
+            _claim_page("medical_summary", "Medical summaries", "סיכומי מחלה",
+                        "Hospital or clinic summaries of the illness or injury."),
+            _claim_page("specialist_opinion", "Specialist opinion", "חוות דעת רופא מומחה",
+                        "A specialist physician's opinion on the condition."),
+            _claim_page("discharge_letter", "Hospital discharge letter", "מכתב שחרור מאשפוז",
+                        "The discharge letter from a hospital stay."),
+            _claim_page("payslips", "Last 15 payslips", "15 תלושי שכר אחרונים",
+                        "The claimant's last fifteen monthly payslips."),
+            _claim_page("sick_pay", "Sick pay confirmation", "אישור דמי מחלה",
+                        "An employer's or insurer's confirmation of sick pay."),
+            _claim_page("other_income", "Non-work income confirmation", "אישור הכנסה שלא מעבודה",
+                        "Confirmation of income that is not from work, such as a pension or an allowance."),
+            _claim_page("power_of_attorney", "Power of attorney", "ייפוי כוח",
+                        "The power of attorney appointing the office to represent the claimant."),
+        ],
+        optional_documents=[],
+        required_fields=[
+            _claim_field("first_name", "First name", "שם פרטי", "text", True,
+                         "השם הפרטי מזהה את התובע.", "The first name identifies the claimant."),
+            _claim_field("last_name", "Last name", "שם משפחה", "text", True,
+                         "שם המשפחה מזהה את התובע.", "The last name identifies the claimant."),
+            _claim_field("national_id", "National ID", "מספר זהות", "id_number", False,
+                         "מספר הזהות מזהה את התובע.", "The ID number identifies the claimant."),
+            _claim_field("marital_status", "Marital status", "מצב משפחתי", "text", True,
+                         "מצב משפחתי כפי שהתובע מסר.", "The marital status the claimant stated."),
+            _claim_field("phone", "Mobile phone", "טלפון נייד", "phone", False,
+                         "הטלפון משמש את המשרד ליצירת קשר.", "The office uses the phone to reach the claimant."),
+            _claim_field("email", "Email", "דוא״ל", "email", False,
+                         "הדוא״ל משמש את המשרד ליצירת קשר.", "The office uses the email to reach the claimant."),
+            _claim_field("address", "Home address", "מקום מגורים", "text", True,
+                         "הכתובת שבה התובע גר.", "The address where the claimant lives."),
+        ],
+    ),
+)
+
 from app.catalog.dental import dental_processes  # noqa: E402  (needs ProcessSeed above)
 
 PROCESSES = (*PROCESSES, *dental_processes(ProcessSeed))

@@ -69,6 +69,10 @@ def _add_missing_case_columns(sync_conn) -> None:
         }.items():
             if name not in present:
                 sync_conn.execute(text(f"ALTER TABLE users ADD COLUMN {name} {ddl}"))
+    if "signing_links" in tables:
+        present = {column["name"] for column in inspect(sync_conn).get_columns("signing_links")}
+        if "declined_fields" not in present:
+            sync_conn.execute(text("ALTER TABLE signing_links ADD COLUMN declined_fields JSON NOT NULL DEFAULT '[]'"))
     if "cases" not in tables:
         return
     existing = {column["name"] for column in inspect(sync_conn).get_columns("cases")}

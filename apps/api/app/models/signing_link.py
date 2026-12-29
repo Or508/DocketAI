@@ -1,12 +1,12 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import ForeignKey, Index, Integer, String, Uuid, text
+from sqlalchemy import JSON, ForeignKey, Index, Integer, String, Uuid, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.time import utcnow
 from app.db.base import Base
-from app.models.columns import UtcDateTime, new_uuid
+from app.models.columns import JsonList, UtcDateTime, new_uuid
 
 
 class SigningLink(Base):
@@ -36,3 +36,5 @@ class SigningLink(Base):
     download_expires_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
     signed_file_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
     chat_turns: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    # Field keys the client said they do not have. They stay empty and are not asked again on this link.
+    declined_fields: Mapped[JsonList] = mapped_column(JSON, default=list, nullable=False)

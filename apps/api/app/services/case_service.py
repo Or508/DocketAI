@@ -797,6 +797,7 @@ class CaseService:
         *,
         reject_if_signed: bool = False,
         source: ValueSource = "office",
+        skip: frozenset[str] = frozenset(),
     ) -> ChatStart:
         case = await self._get_case(case_id)
         # The streamed reply that follows runs in a task started after this, and inherits the answer.
@@ -805,7 +806,7 @@ class CaseService:
         values = {str(key): str(value) for key, value in (case.field_values or {}).items()}
         message = payload.message.strip()
         await self.session.commit()
-        turn = await self.container.chat.respond(fields=fields, values=values, message=message)
+        turn = await self.container.chat.respond(fields=fields, values=values, message=message, skip=skip)
         stamp = await self._commit_chat_turn(
             case_id, message, turn, reject_if_signed=reject_if_signed, source=source
         )

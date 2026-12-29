@@ -45,10 +45,8 @@ class TemplateFactory:
         form_canvas.rect(0, page_height - 36, page_width, 36, stroke=0, fill=1)
         form_canvas.setFillColor(white)
         form_canvas.setFont("Times-Bold", 16)
-        form_canvas.drawString(72, page_height - 24, "DocketAI")
-        form_canvas.setFillColor(_INK)
-        form_canvas.setFont("Times-Bold", 18)
-        form_canvas.drawString(72, page_height - 68, process.name)
+        form_canvas.drawString(72, page_height - 24, "DocFlow")
+        self._draw_title(form_canvas, process.name, page_width - 72, page_height - 68)
         form_canvas.setStrokeColor(_LINE)
         form_canvas.line(72, page_height - 80, page_width - 72, page_height - 80)
 
@@ -78,10 +76,30 @@ class TemplateFactory:
         form_canvas.setStrokeColor(_TIDE)
         form_canvas.setLineWidth(0.8)
         form_canvas.rect(sx, sy, sw, sh, stroke=1, fill=0)
-        form_canvas.setFillColor(_TIDE)
-        form_canvas.setFont("Times-Roman", 9)
-        form_canvas.drawString(sx, sy - 12, "Signature")
+        labels = process.layout.get("signature_labels") or []
+        caption = str(labels[0]) if labels else "Signature"
+        self._draw_caption(form_canvas, caption, sx, sy - 14, sx + sw)
         form_canvas.save()
+
+    def _draw_title(self, form_canvas: canvas.Canvas, text: str, right_x: float, baseline: float) -> None:
+        form_canvas.setFillColor(_INK)
+        if contains_hebrew(text) and self._font_path is not None:
+            self._register_font()
+            form_canvas.setFont("DocketHeb", 16)
+            form_canvas.drawRightString(right_x, baseline, shape_for_pdf(text))
+            return
+        form_canvas.setFont("Times-Bold", 18)
+        form_canvas.drawRightString(right_x, baseline, text)
+
+    def _draw_caption(self, form_canvas: canvas.Canvas, text: str, left_x: float, baseline: float, right_x: float) -> None:
+        form_canvas.setFillColor(_TIDE)
+        if contains_hebrew(text) and self._font_path is not None:
+            self._register_font()
+            form_canvas.setFont("DocketHeb", 9)
+            form_canvas.drawRightString(right_x, baseline, shape_for_pdf(text))
+            return
+        form_canvas.setFont("Times-Roman", 9)
+        form_canvas.drawString(left_x, baseline, text)
 
     def _draw_label(self, form_canvas: canvas.Canvas, text: str, right_x: float, baseline: float) -> None:
         if contains_hebrew(text) and self._font_path is not None:

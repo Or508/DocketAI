@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from urllib.parse import quote
@@ -68,14 +69,47 @@ class Wording:
     button: str
 
 
-def wording(purpose: str, kind: str, *, office: str, client: str | None, url: str, expires: datetime | None) -> Wording:
-    """Hebrew, gender-neutral, short. The link is the only way in, so it is always in the message."""
+MAX_NAMED = 3
+
+
+def missing_names(labels: Sequence[str]) -> str:
+    """The missing items as one Hebrew phrase: up to three names, then «ועוד». Empty when there is nothing to name."""
+    names = [label.strip() for label in labels if label and label.strip()]
+    if not names:
+        return ""
+    shown = ", ".join(names[:MAX_NAMED])
+    return f"{shown} ועוד" if len(names) > MAX_NAMED else shown
+
+
+def wording(
+    purpose: str,
+    kind: str,
+    *,
+    office: str,
+    client: str | None,
+    url: str,
+    expires: datetime | None,
+    missing: Sequence[str] = (),
+) -> Wording:
+    """Hebrew, gender-neutral, short. The link is the only way in, so it is always in the message.
+
+    An intake reminder names what is still missing (``missing``) when it can; otherwise it keeps the general sentence.
+    """
     hello = f"שלום {client}," if client else "שלום,"
     until = f"\nהקישור אישי ובתוקף עד {expires.astimezone(ISRAEL):%d/%m/%Y %H:%M}." if expires else "\nהקישור אישי."
     if purpose == "intake":
         if kind == "reminder":
             subject = f"תזכורת: עדיין חסרים מסמכים בתיק אצל {office}"
-            body = f"{hello}\nתזכורת: עדיין חסרים כמה מסמכים כדי להתקדם בתיק אצל {office}.\nאפשר להעלות אותם כאן, מהנייד או מהמחשב:\n{url}"
+            names = [label for label in missing if label and label.strip()]
+            if len(names) == 1:
+                gap = f"תזכורת לתיק אצל {office}. חסר רק {missing_names(names)}."
+            elif names:
+                gap = f"תזכורת לתיק אצל {office}. עדיין חסרים: {missing_names(names)}."
+            else:
+                gap = f"תזכורת: עדיין חסרים כמה מסמכים כדי להתקדם בתיק אצל {office}."
+            # A named item may be masculine or feminine, so the upload line names no pronoun.
+            upload = "אפשר להעלות כאן" if names else "אפשר להעלות אותם כאן"
+            body = f"{hello}\n{gap}\n{upload}, מהנייד או מהמחשב:\n{url}"
         else:
             subject = f"{office}: מסמכים לתיק שלך"
             body = f"{hello}\n{office} מבקשים להעלות כמה מסמכים לתיק.\nזה לוקח כמה דקות, מהנייד או מהמחשב:\n{url}"

@@ -42,6 +42,7 @@ async def iter_chat_stream(
     render: Callable[[CaseService, UUID], Awaitable[BaseModel]] | None = None,
     reject_if_signed: bool = False,
     source: ValueSource = "office",
+    skip: frozenset[str] = frozenset(),
 ) -> AsyncIterator[str]:
     try:
         async with session_scope() as session:
@@ -50,6 +51,7 @@ async def iter_chat_stream(
                 payload,
                 reject_if_signed=reject_if_signed,
                 source=source,
+                skip=skip,
             )
         draft = start.turn.reply
         streamed = ""
@@ -86,5 +88,5 @@ async def iter_chat_stream(
         logger.exception("Chat stream failed for case %s", case_id)
         yield _frame(
             "error",
-            StreamError(detail="The clerk could not finish this reply.").model_dump_json(),
+            StreamError(detail="לא הצלחתי לסיים את התשובה. נסו שוב.").model_dump_json(),
         )

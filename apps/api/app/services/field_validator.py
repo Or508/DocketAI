@@ -25,33 +25,34 @@ def missing_required_fields(specs: list[FieldSpec], values: dict[str, str]) -> l
 
 def validate_field(spec: FieldSpec, raw: str) -> FieldValidation:
     text = " ".join(raw.split())
+    name = (spec.label_he or "").strip() or "הערך"
     if not text or not any(character.isalnum() for character in text):
-        return FieldValidation(False, message=f"Enter a value for {spec.label}.")
+        return FieldValidation(False, message=f"חסר ערך עבור {name}.")
     if spec.field_type == "email":
         email = text.lower()
         if not _EMAIL.match(email):
-            return FieldValidation(False, message=f"{spec.label} needs an address like name@example.com.")
+            return FieldValidation(False, message=f"{name} צריך כתובת כמו name@example.com.")
         return FieldValidation(True, email)
     if spec.field_type == "phone":
         phone = _normalize_phone(text)
         if phone is None:
-            return FieldValidation(False, message=f"{spec.label} needs 9 to 15 digits.")
+            return FieldValidation(False, message=f"{name} צריך בין 9 ל-15 ספרות.")
         return FieldValidation(True, phone)
     if spec.field_type == "date":
         normalized = _normalize_date(text)
         if normalized is None:
-            return FieldValidation(False, message=f"{spec.label} needs a date as YYYY-MM-DD or DD/MM/YYYY.")
+            return FieldValidation(False, message=f"{name} צריך תאריך בפורמט YYYY-MM-DD או DD/MM/YYYY.")
         return FieldValidation(True, normalized)
     if spec.field_type == "id_number":
         normalized = normalize_israeli_id(text)
         if normalized is None:
-            return FieldValidation(False, message=f"{spec.label} is not a valid 9-digit national ID.")
+            return FieldValidation(False, message="מספר הזהות לא תקין. בדקו את 9 הספרות שבתעודת הזהות.")
         return FieldValidation(True, normalized)
     # An optional detail such as a house number may be a single character.
     if len(text) < (2 if spec.required else 1):
-        return FieldValidation(False, message=f"{spec.label} is too short.")
+        return FieldValidation(False, message=f"{name} קצר מדי.")
     if len(text) > 200:
-        return FieldValidation(False, message=f"{spec.label} is too long.")
+        return FieldValidation(False, message=f"{name} ארוך מדי.")
     return FieldValidation(True, text)
 
 

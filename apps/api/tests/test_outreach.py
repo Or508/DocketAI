@@ -17,7 +17,7 @@ from sqlalchemy import select
 from app.core.config import get_settings
 from app.db.session import session_scope
 from app.domain.case_scope import CaseScope
-from app.domain.outreach import ISRAEL, clean_email, clean_phone, reminder_at, whatsapp_url
+from app.domain.outreach import ISRAEL, clean_email, clean_phone, missing_names, reminder_at, whatsapp_url, wording
 from app.models.audit_log import AuditLog
 from app.models.outreach import CaseOutreach
 from tests.support import authenticate
@@ -247,6 +247,55 @@ def test_reminders_stop_when_every_document_is_in(client: TestClient, tmp_path: 
     assert _run_reminders(client) == 0
     assert len(_outbox(tmp_path)) == 1
     assert client.get(f"/cases/{case_id}/outreach").json()["stopped_reason"] == "done"
+
+
+def test_a_reminder_names_up_to_three_missing_items() -> None:
+    assert missing_names(["א", "ב", "ג", "ד"]) == "א, ב, ג ועוד"
+    one = wording("intake", "reminder", office="שרון ושות׳", client="אורי", url="https://x/u/t", expires=None, missing=["ספח"])
+    assert "חסר רק ספח" in one.text and "https://x/u/t" in one.text
+    none = wording("intake", "reminder", office="שרון ושות׳", client="אורי", url="https://x/u/t", expires=None)
+    assert "עדיין חסרים כמה מסמכים" in none.text
+    signing = wording("signing", "reminder", office="שרון ושות׳", client="אורי", url="https://x/s/t", expires=None, missing=["ספח"])
+    assert "ספח" not in signing.text
+
+
+def test_an_intake_reminder_names_what_is_missing(client: TestClient, tmp_path: Path) -> None:
+    case_id = _case(client)
+    _send(client, case_id)
+    _due_now(client, case_id)
+    assert _run_reminders(client) == 1
+    body = _outbox(tmp_path)[-1].get_body(preferencelist=("plain",)).get_content()
+    assert "עדיין חסרים:" in body and "צילום תעודת זהות" in body
+
+    # The office's WhatsApp link carries the same names.
+    wa_case = _case(client)
+    _send(client, wa_case, channel="whatsapp", email=None, phone="0501234567")
+    _due_now(client, wa_case)
+    reminded = client.post(f"/cases/{wa_case}/outreach/remind")
+    assert reminded.status_code == 200, reminded.text
+    assert "צילום תעודת זהות" in unquote(reminded.json()["whatsapp_url"])
+
+
+def test_the_last_reminder_leaves_one_note_for_the_office(client: TestClient) -> None:
+    case_id = _case(client)
+    _send(client, case_id)
+    for _ in range(2):
+        _due_now(client, case_id)
+        assert _run_reminders(client) == 1
+    state = client.get(f"/cases/{case_id}/outreach").json()
+    assert state["stopped_reason"] == "schedule_done" and state["reminders_sent"] == 2
+
+    # A later pass, and the office turning reminders back on and running out again, add no second note.
+    _due_now(client, case_id)
+    assert _run_reminders(client) == 0
+    assert client.put(f"/cases/{case_id}/outreach/reminders", json={"enabled": True}).status_code == 200
+    _due_now(client, case_id)
+    _run_reminders(client)
+
+    notes = [note for note in client.get(f"/cases/{case_id}/notes").json() if note["author_email"] == "reminders@docflow"]
+    assert len(notes) == 1
+    assert notes[0]["body"].startswith("אין תגובה מדנה כהן אחרי התזכורות. עדיין חסר: ")
+    assert "צילום תעודת זהות" in notes[0]["body"] and notes[0]["body"].endswith("כדאי להתקשר.")
 
 
 def test_reminders_stop_when_the_office_makes_another_link(client: TestClient) -> None:

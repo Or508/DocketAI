@@ -59,6 +59,14 @@ def default_form(process_key: str, settings: Settings) -> DefaultForm | None:
             title="real estate",
             missing="The real estate form could not be prepared on this server. Upload the form instead.",
         )
+    if process_key == "disability_claim":
+        filename = "disability-claim-cover-v2.pdf"
+        return DefaultForm(
+            path=settings.resolved_template_dir / filename,
+            filename=filename,
+            title="תביעה לקצבת נכות",
+            missing="לא הצלחתי להכין את טופס התביעה בשרת. אפשר להעלות את הטופס במקום.",
+        )
     dental = dental_form_builder(process_key)
     if dental is not None:
         stem = process_key.replace("_", "-")

@@ -7,7 +7,7 @@ from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.container import Container
-from app.core.exceptions import ConflictError, GoneError, NotFoundError, RateLimitError
+from app.core.exceptions import BadRequestError, ConflictError, GoneError, NotFoundError, RateLimitError
 from app.core.time import utcnow
 from app.domain.case_scope import CaseScope
 from app.domain.certificate import PORTAL_CONSENT_TEXT, SignerContext
@@ -19,6 +19,8 @@ from app.models.signing_link import SigningLink
 from app.schemas.chat import ChatMessageRead
 from app.schemas.gap import FillAndSignRequest
 from app.schemas.portal import (
+    PortalDeclineRequest,
+    PortalMissingPage,
     PortalProcess,
     PortalSeal,
     PortalSignRequest,
@@ -26,7 +28,7 @@ from app.schemas.portal import (
     SigningLinkCreated,
     SigningLinkRead,
 )
-from app.services.case_service import CaseService, _field_specs, _fill_inputs, _sign_form
+from app.services.case_service import CaseService, _field_sources, _field_specs, _fill_inputs, _sign_form
 from app.services.object_store import ObjectMissingError
 from app.services.chat_collector import ask
 from app.services.field_validator import missing_required_fields
@@ -35,6 +37,9 @@ logger = logging.getLogger(__name__)
 
 _NOT_READY = "This case is not ready for a signer."
 _GONE = "This link is no longer active. Contact the office for a new one."
+# Shown to the client next to a field they said they do not have. The field itself stays empty.
+DECLINED_REASON = "אמרת שאין לך את זה כרגע. המשרד ישלים או יפנה אליך."
+DECLINE_MESSAGE = "אין לי את זה כרגע"
 
 
 class PortalService:
@@ -145,8 +150,28 @@ class PortalService:
             raise GoneError(_GONE)
         fields = _field_specs(case.process_definition)
         values = {str(key): str(value) for key, value in (case.field_values or {}).items()}
-        missing = missing_required_fields(fields, values)
-        blockers = self.cases._blockers(case, self.cases._gap(case), values)
+        declined = declined_keys(link)
+        empty_reasons = {
+            spec.key: DECLINED_REASON
+            for spec in fields
+            if spec.key in declined and not values.get(spec.key, "").strip()
+        }
+        # A declined field is the office's to complete, so the client is not asked for it again.
+        missing = [spec for spec in missing_required_fields(fields, values) if spec.key not in declined]
+        gap = self.cases._gap(case)
+        blockers = self.cases._blockers(case, gap, values)
+        # The same names the intake reminder uses: label_he when it is set, otherwise label.
+        missing_pages = [
+            PortalMissingPage(type_key=item.type_key, label=item.label_he or item.label) for item in gap.missing
+        ]
+        sources = _field_sources(case)
+        office_edits = [
+            spec.key
+            for spec in fields
+            if values.get(spec.key, "").strip()
+            and (source := sources.get(spec.key)) is not None
+            and source.source == "office"
+        ]
         created = as_utc(link.created_at)
         messages: list[ChatMessageRead] = []
         for item in case.chat_history or []:
@@ -167,14 +192,57 @@ class PortalService:
             field_values=values,
             missing_fields=missing,
             ready_to_sign=state == "open" and not blockers,
-            waiting_on_office=any(not item.startswith("Still need:") for item in blockers),
+            waiting_on_office=bool(empty_reasons)
+            or any(not item.startswith("Still need:") for item in blockers),
             review_digest=review_digest(values, self._review_token(case)),
             expires_at=expires_at,
             signed_at=signed_at,
             download_expires_at=as_utc(link.download_expires_at) if state == "completed" else None,
             consent_text=PORTAL_CONSENT_TEXT,
             seal=_seal(case, signed_at) if state == "completed" else None,
+            empty_reasons=empty_reasons,
+            office_edits=office_edits,
+            missing_pages=missing_pages,
         )
+
+    async def decline(self, link: SigningLink, case: Case, payload: PortalDeclineRequest) -> None:
+        """The client does not have this detail. Record that on the link and leave the field empty."""
+        self.require_open(link, case)
+        fields = _field_specs(case.process_definition)
+        spec = next((item for item in fields if item.key == payload.key), None)
+        if spec is None:
+            raise BadRequestError(f"Unknown field '{payload.key}'.")
+        locked = await self.cases._locked_case(case.id)
+        if locked is None:
+            raise NotFoundError("Case not found.")
+        values = {str(key): str(value) for key, value in (locked.field_values or {}).items()}
+        if values.get(spec.key, "").strip():
+            raise ConflictError("This detail is already filled.")
+        # The case lock serializes declines on this link, so read the list again under it.
+        await self.session.refresh(link)
+        declined = declined_keys(link)
+        if spec.key in declined:
+            return
+        link.declined_fields = [*declined, spec.key]
+        pending = [item for item in missing_required_fields(fields, values) if item.key not in {*declined, spec.key}]
+        label = spec.label_he or spec.label
+        reply = f"בסדר, נשאיר את {label} ריק והמשרד יראה את זה."
+        reply += f" {ask(pending[0])}" if pending else " זה כל מה שחסר כרגע. המשרד ישלים את השאר לפני החתימה."
+        stamp = utcnow().isoformat()
+        history = list(locked.chat_history or [])
+        history.append({"role": "user", "content": DECLINE_MESSAGE, "created_at": stamp})
+        history.append({"role": "assistant", "content": reply, "created_at": stamp})
+        locked.chat_history = history[-100:]
+        locked.updated_at = utcnow()
+        self.session.add(
+            AuditLog(
+                case_id=locked.id,
+                action=AuditAction.FIELD_DECLINED,
+                actor="signer",
+                new_value={"field": spec.key, "link_id": str(link.id)},
+            )
+        )
+        await self.session.commit()
 
     async def sign(
         self,
@@ -280,6 +348,14 @@ class PortalService:
             values=pdf_values,
             rtl_fields=rtl_fields,
         )
+
+
+def declined_keys(link: SigningLink) -> list[str]:
+    """The field keys the client declined on this link, in the order they declined them."""
+    raw = link.declined_fields
+    if not isinstance(raw, list):
+        return []
+    return [str(item) for item in raw if isinstance(item, str) and item]
 
 
 def _recorded_ip(case: Case) -> str | None:

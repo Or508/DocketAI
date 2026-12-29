@@ -26,6 +26,7 @@ from app.domain.outreach import (
     clean_phone,
     mask_email,
     mask_phone,
+    missing_names,
     next_allowed,
     reminder_at,
     show_phone,
@@ -35,6 +36,7 @@ from app.domain.outreach import (
 from app.domain.signing_links import as_utc, hash_token
 from app.models.audit_log import AuditLog
 from app.models.case import Case
+from app.models.case_note import CaseNote
 from app.models.intake_link import IntakeLink
 from app.models.organization import Organization
 from app.models.outreach import CaseOutreach, OutboundMessage
@@ -195,7 +197,7 @@ class OutreachService:
         url, expires_at = await self._current_link(outreach)
         office = await self._office_name(case)
         message, wa = await self._deliver(case, outreach, "reminder", url, expires_at, office)
-        self._advance(outreach)
+        await self._advance(case, outreach)
         await self.session.commit()
         return OutreachSent(
             message=_message_read(message), url=url, whatsapp_url=wa, next_reminder_at=outreach.next_reminder_at
@@ -307,7 +309,7 @@ class OutreachService:
         url, expires_at = await self._current_link(outreach)
         office = await self._office_name(case)
         await self._deliver(case, outreach, "reminder", url, expires_at, office)
-        self._advance(outreach)
+        await self._advance(case, outreach)
         await self.session.commit()
         return True
 
@@ -327,7 +329,8 @@ class OutreachService:
     def _soonest(self, moment: datetime) -> datetime:
         return next_allowed(moment, start_hour=self.settings.reminder_start_hour, end_hour=self.settings.reminder_end_hour)
 
-    def _advance(self, outreach: CaseOutreach) -> None:
+    async def _advance(self, case: Case, outreach: CaseOutreach) -> None:
+        """Count a reminder that went out (mailed, or handed to the office for WhatsApp) and set the next one."""
         outreach.reminders_sent += 1
         if not outreach.reminders_enabled:
             outreach.next_reminder_at = None
@@ -336,6 +339,40 @@ class OutreachService:
         outreach.next_reminder_at = upcoming
         if upcoming is None:
             outreach.stopped_reason = "schedule_done"
+            await self._note_schedule_done(case, outreach)
+
+    def _missing_labels(self, case: Case) -> list[str]:
+        """What the case still lacks, by its Hebrew name when it has one."""
+        return [item.label_he or item.label for item in self.cases._gap(case).missing]
+
+    async def _note_schedule_done(self, case: Case, outreach: CaseOutreach) -> None:
+        """One note for the office when the reminders ran out and the client has not acted. Never a second one."""
+        already = await self.session.scalar(
+            select(CaseNote.id).where(CaseNote.case_id == case.id, CaseNote.author_email == REMINDER_AUTHOR).limit(1)
+        )
+        if already is not None:
+            return
+        who = (case.client_name or "").strip() or "הלקוח"
+        if (outreach.purpose or "intake") == "intake":
+            names = missing_names(self._missing_labels(case))
+        else:
+            names = "החתימה על הטופס"
+        still = f" עדיין חסר: {names}." if names else ""
+        note = CaseNote(
+            case_id=case.id,
+            author_email=REMINDER_AUTHOR,
+            body=f"אין תגובה מ{who} אחרי התזכורות.{still} כדאי להתקשר.",
+        )
+        self.session.add(note)
+        await self.session.flush()
+        self.session.add(
+            AuditLog(
+                case_id=case.id,
+                action=AuditAction.INTERNAL_NOTE_ADDED,
+                actor=REMINDER_AUTHOR,
+                new_value={"note_id": str(note.id)},
+            )
+        )
 
     async def _new_link(self, case: Case, purpose: str) -> tuple[str, str, uuid.UUID, datetime | None]:
         base = self.settings.public_web_url.rstrip("/")
@@ -404,8 +441,11 @@ class OutreachService:
         expires_at: datetime | None,
         office: str,
     ) -> tuple[OutboundMessage, str | None]:
+        purpose = outreach.purpose or "intake"
+        # An intake reminder names what is still missing. The same text goes into the office's wa.me link.
+        missing = self._missing_labels(case) if purpose == "intake" and kind == "reminder" else []
         words = wording(
-            outreach.purpose or "intake", kind, office=office, client=case.client_name, url=url, expires=expires_at
+            purpose, kind, office=office, client=case.client_name, url=url, expires=expires_at, missing=missing
         )
         wa: str | None = None
         error: str | None = None
@@ -481,6 +521,9 @@ class OutreachService:
         organization = await self.session.get(Organization, case.organization_id)
         return organization.name if organization is not None and organization.name else "המשרד"
 
+
+# The author of the note written when the reminder schedule runs out. Not a user: nobody signs in with it.
+REMINDER_AUTHOR = "reminders@docflow"
 
 _STOPPED_MESSAGE = {
     "case_signed": "התיק כבר חתום.",

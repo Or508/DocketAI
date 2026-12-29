@@ -18,7 +18,7 @@ from reportlab.pdfgen import canvas
 from sqlalchemy import select
 
 from app.db.session import session_scope
-from app.domain.enums import CaseStatus
+from app.domain.enums import AuditAction, CaseStatus
 from app.domain.signing_links import hash_token
 from app.models.audit_log import AuditLog
 from app.models.case import Case
@@ -504,3 +504,87 @@ def test_portal_seal_and_certificate_follow_the_signed_copy(client: TestClient, 
     expired = client.get("/portal/certificate", headers=_auth(token))
     assert expired.status_code == 410
     assert client.get("/portal/signed-document", headers=_auth(token)).status_code == 410
+
+
+def test_a_declined_detail_stays_empty_until_the_office_fills_it(client: TestClient, tmp_path: Path) -> None:
+    case_id = _case(client)
+    unrecognized = _upload(client, case_id, tmp_path)
+    _classify(client, case_id, unrecognized)
+    for answer in _ANSWERS[:-1]:
+        answered = client.post(f"/cases/{case_id}/chat", json={"message": answer})
+        assert answered.status_code == 200, answered.text
+    created = client.post(f"/cases/{case_id}/signing-links")
+    assert created.status_code == 201, created.text
+    token = _token(created.json()["url"])
+
+    view = client.get("/portal", headers=_auth(token)).json()
+    assert [item["key"] for item in view["missing_fields"]] == ["start_date"]
+    assert view["empty_reasons"] == {}
+    assert "start_date" not in view["office_edits"]
+    assert "full_name" in view["office_edits"]
+
+    unknown = client.post("/portal/decline", headers=_auth(token), json={"key": "not_a_field"})
+    assert unknown.status_code == 400
+    filled = client.post("/portal/decline", headers=_auth(token), json={"key": "full_name"})
+    assert filled.status_code == 409
+    extra = client.post("/portal/decline", headers=_auth(token), json={"key": "start_date", "value": "x"})
+    assert extra.status_code == 422
+
+    declined = client.post("/portal/decline", headers=_auth(token), json={"key": "start_date"})
+    assert declined.status_code == 200, declined.text
+    body = declined.json()
+    assert body["missing_fields"] == []
+    assert list(body["empty_reasons"]) == ["start_date"]
+    assert "start_date" not in body["field_values"]
+    assert body["ready_to_sign"] is False
+    assert body["waiting_on_office"] is True
+    assert body["messages"][-2]["content"] == "אין לי את זה כרגע"
+    assert body["messages"][-2]["role"] == "user"
+    _hidden(declined.text, case_id, [])
+
+    again = client.post("/portal/decline", headers=_auth(token), json={"key": "start_date"})
+    assert again.status_code == 200
+    assert len(again.json()["messages"]) == len(body["messages"])
+
+    # A later chat message is not stored as the declined value, and the field is not asked for again.
+    streamed = client.post("/portal/chat/stream", headers=_auth(token), json={"message": "maybe next week"})
+    assert streamed.status_code == 200, streamed.text
+    after_chat = client.get("/portal", headers=_auth(token)).json()
+    assert "start_date" not in after_chat["field_values"]
+    assert list(after_chat["empty_reasons"]) == ["start_date"]
+    assert after_chat["missing_fields"] == []
+
+    office = client.post(f"/cases/{case_id}/fields", json={"key": "start_date", "value": "04/11/2026"})
+    assert office.status_code == 200, office.text
+    ready = client.get("/portal", headers=_auth(token)).json()
+    assert ready["empty_reasons"] == {}
+    assert "start_date" in ready["office_edits"]
+    assert ready["field_values"]["start_date"]
+    assert ready["ready_to_sign"] is True
+    assert ready["waiting_on_office"] is False
+
+    async def declined_audits() -> list[object]:
+        async with session_scope() as session:
+            rows = await session.scalars(select(AuditLog).where(AuditLog.action == AuditAction.FIELD_DECLINED))
+            return [row.new_value for row in rows]
+
+    audits = client.portal.call(declined_audits)
+    assert len(audits) == 1
+    assert audits[0]["field"] == "start_date"  # type: ignore[index]
+
+
+def test_the_link_names_the_pages_still_missing(client: TestClient, tmp_path: Path) -> None:
+    case_id, _ = _ready(client, tmp_path)
+    created = client.post(f"/cases/{case_id}/signing-links")
+    assert created.status_code == 201, created.text
+    token = _token(created.json()["url"])
+    assert client.get("/portal", headers=_auth(token)).json()["missing_pages"] == []
+
+    # The bank confirmation leaves the case after the link went out: the link now names that page, in Hebrew.
+    workspace = client.get(f"/cases/{case_id}").json()
+    bank = next(item["document_id"] for item in workspace["gap"]["identified"] if item["document_type"] == "bank_confirmation")
+    removed = client.delete(f"/cases/{case_id}/documents/{bank}")
+    assert removed.status_code == 200, removed.text
+    view = client.get("/portal", headers=_auth(token))
+    assert view.status_code == 200, view.text
+    assert view.json()["missing_pages"] == [{"type_key": "bank_confirmation", "label": "אישור ניהול חשבון"}]

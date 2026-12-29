@@ -44,4 +44,5 @@ class AuditAction(str, Enum):
     INTERNAL_NOTE_ADDED = "internal_note_added"
     CLIENT_DOCUMENT_UPLOADED = "client_document_uploaded"
     CLIENT_MESSAGE_SENT = "client_message_sent"
+    FIELD_DECLINED = "field_declined"
     REMINDERS_CHANGED = "reminders_changed"

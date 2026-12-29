@@ -174,6 +174,28 @@ def test_start_is_hidden_when_demo_mode_is_off(client: TestClient, monkeypatch: 
 import pytest  # noqa: E402
 
 
+def test_the_law_demo_opens_with_a_disability_claim_missing_every_page(client: TestClient) -> None:
+    demo = _start(client, "law")
+    headers = {"Authorization": f"Bearer {demo['token']}"}
+    first = _cases(client, demo["token"])[0]
+    assert first["name"] == "תביעה לקצבת נכות — אורי בן דוד"
+    assert first["client_name"] == "אורי בן דוד" and first["document_count"] == 0
+    workspace = client.get(f"/cases/{first['id']}", headers=headers).json()
+    missing = [item["label_he"] for item in workspace["gap"]["missing"]]
+    assert missing[0] == "צילום תעודת זהות וספח"
+    assert "סיכומי מחלה" in missing and "15 תלושי שכר אחרונים" in missing
+    assert len(missing) == 8
+    assert {field["key"] for field in workspace["missing_fields"]} == {
+        "first_name",
+        "last_name",
+        "national_id",
+        "marital_status",
+        "phone",
+        "email",
+        "address",
+    }
+
+
 @pytest.mark.parametrize("scenario", ["law", "dental", "hr"])
 def test_each_scenario_has_a_case_ready_for_a_signer(client: TestClient, scenario: str) -> None:
     demo = _start(client, scenario)

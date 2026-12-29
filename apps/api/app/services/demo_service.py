@@ -81,6 +81,8 @@ _SCENARIOS: dict[str, tuple[str, str, tuple[tuple[str, str, str, bool], ...]]] =
             ("עסקת מקרקעין — דנה כהן", _SAMPLE_CLIENT, "real_estate", True),
             ("עסקת מקרקעין — יונתן מזרחי", "יונתן מזרחי", "real_estate", False),
             ("קליטת עובד — מאיה אברהם", "מאיה אברהם", "employee_onboarding", False),
+            # Created last so it opens the cabinet (newest first). No sample is uploaded: every page starts missing.
+            ("תביעה לקצבת נכות — אורי בן דוד", "אורי בן דוד", "disability_claim", False),
         ),
     ),
     "dental": (
