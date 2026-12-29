@@ -3,6 +3,14 @@
 The two agents cannot talk directly. They talk through this folder. The owner only has to tell
 either agent "continue" ("תמשיך"); the agent reads this folder and knows what to do.
 
+The owner's split is in `workflow.md` (Hebrew). Read it with this file.
+
+- Claude designs the site: how it looks, the wording, and how the one lawyer example is understood.
+- Cursor writes the code: what the case, the link, the chat, the fill, and the signature do.
+- One pair of sections at a time, the pair marked "עכשיו" in `workflow.md`. Do not start the other agent's section.
+- After the pair, both run the sanity pass in that note and fix only their own files. A fault in the other agent's files becomes a brief, not an edit.
+- An open brief still wins over the workflow pair. Do the brief first.
+
 ## Files
 
 | Path | Who writes | What it holds |

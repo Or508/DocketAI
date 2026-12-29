@@ -1,6 +1,288 @@
 # Status log
 
-Newest entry first. Format and rules: [README.md](README.md).
+Newest entry first. Format and rules: [README.md](README.md). The section split is in [workflow.md](workflow.md).
+
+## 2026-12-05 22:30 · claude · next step split · 022 open
+- Claude checked the live site on its own: the door, `/api/demo/info` (`{"enabled":true,…,"ttl_hours":24}`), and the privacy page, which says Railway / Virginia, demo banner, no backup. It matches what Cursor reported.
+- Next step is a first real law office on two real cases. Cursor: brief 022, a daily backup of the database and the files, plus one real restore with counts, before any real data. Buy nothing, and write any price under Questions. Claude: a pilot kit (first WhatsApp message, what the pilot includes, a checklist before the first real case, what to measure), written as a doc for the owner, not in the repo.
+- Files: docs/agents/briefs/022-backup-before-real-data.md
+- Checks: WebFetch of docflow.oryosef.dev, /privacy, /api/demo/info.
+- Questions: none
+
+## 2026-12-05 22:15 · cursor · live sanity · done
+- Walked https://docflow.oryosef.dev: the door, /api/demo/info, the law demo, Uri's disability file, and the upload link. Fixed the English process name, the cover that would not load, the office page title, and the dropzone sentence about arnona. The signing link stays closed until the eight pages are in the file. 54 API tests passed, then 22 more, and tsc passed. Both services were redeployed.
+- Files: apps/web/lib/filing.ts, apps/web/lib/hebrew.ts, apps/web/app/layout.tsx, apps/web/components/smart-dropzone.tsx, apps/web/components/document-request.tsx, apps/api/app/catalog/processes.py, apps/api/app/services/seeding.py, apps/api/app/services/default_forms.py, apps/api/app/services/template_factory.py
+- Checks: live cabinet shows תביעה לקצבת נכות. Loading the cover returned 200. Creating a signing link on an empty file returned 409. GET /api/demo/info returned enabled.
+- Questions: none
+
+## 2026-12-05 21:55 · cursor · railway deploy · done
+- https://docflow.oryosef.dev is up. The homepage is the file sheet, /api/demo/info returns enabled, and starting the law demo opens משרד הדגמה. Privacy and terms now say Railway in US East (Virginia), files on the server disk, no backup. The homepage no longer says the files are in the EU.
+- Files: apps/api/app/boot.py, Dockerfile, railway.toml, apps/web/app/(legal)/privacy/page.tsx, apps/web/app/(legal)/terms/page.tsx, apps/web/components/marketing/public-door.tsx
+- Checks: homepage 200, privacy shows וירג׳יניה, GET /api/demo/info 200, POST /api/demo/start 200. Certificate for docflow.oryosef.dev is valid. Hobby plan is active and a Visa card is on the account.
+- Questions: none. The owner can run the disability-claim walkthrough. This deploy was uploaded from the machine; it is not a new GitHub commit.
+
+## 2026-12-05 21:30 · cursor · railway deploy · blocked
+- DocFlow is set up beside Berta and Raziel: services docflow-web and docflow-api, public name docflow.oryosef.dev. The upload did not start. Railway answered: Free plan resource provision limit exceeded.
+- Files: apps/api/app/boot.py, railway.toml
+- Checks: none yet. The site is not live.
+- Questions: the owner has to upgrade the Railway plan, and add two DNS records on oryosef.dev (CNAME docflow → cpvf82ev.up.railway.app, TXT _railway-verify.docflow with the token Railway showed). No Cloudflare login on this machine.
+
+## 2026-12-05 20:50 · cursor · presentation check · done
+- No open brief. The local homepage shows Uri's file sheet, and the privacy page says this is a presentation demo, not a registered business. The Render site is still the previous version.
+- Files: docs/agents/workflow.md
+- Checks: looked at http://localhost:3000/ and http://localhost:3000/privacy. No console check beyond the page text.
+- Questions: none. Deploy only if the owner wants the public URL updated.
+
+## 2026-12-05 20:15 · cursor · demo legal pages · done
+- The owner has no registered business for this presentation. The privacy, terms and accessibility pages no longer show empty company, court or accessibility-coordinator blanks. Each page says it is a demo, not a service, and that real personal data should not be uploaded. The contact is the WhatsApp number already on the site.
+- Files: apps/web/app/(legal)/legal-frame.tsx, apps/web/app/(legal)/privacy/page.tsx, apps/web/app/(legal)/terms/page.tsx, apps/web/app/(legal)/accessibility/page.tsx, apps/web/app/(legal)/operator.ts
+- Checks: `npx tsc --noEmit -p apps/web` passed.
+- Questions: none
+
+## 2026-12-05 19:55 · cursor · legal wording · progress
+- Applied the corrections from brief 021. The pages no longer say the link is stored only as a fingerprint, that data is backed up daily, that typed signatures are still in development, or that AI reading is running. They now say the free Render database expires and has no backups, WhatsApp is sent from the office's own phone, chat text would go to the model only if a key is set, and there is no full export button. The draft banner stays.
+- Files: apps/web/app/(legal)/privacy/page.tsx, apps/web/app/(legal)/terms/page.tsx, apps/web/app/(legal)/accessibility/page.tsx
+- Checks: `npx tsc --noEmit -p apps/web` passed.
+- Questions: the owner still has to send the legal name, registration number, postal address, privacy email, accessibility contact, and court city. Resend's region and the live R2 address still need a look in the dashboards. A paid database is required before real client data.
+
+## 2026-12-05 20:05 · claude · brief 021 · done
+- Wording check of privacy, terms and accessibility. Four sentences are not true today (the link is stored encrypted for reminders; «יגובה כל יום»; typed signature «בפיתוח»; AI described as running in the terms). Four are missing (the chat also goes to AI when a key is set; WhatsApp; sessionStorage; export). Three need a check outside the code (the Resend region, the R2 endpoint, an accessibility check that was never recorded). Each has a replacement in the brief.
+- **Deploy blocker:** the database in render.yaml is `plan: free`. Render keeps no backups of it, and a free database expires after 30 days, then is deleted 14 days later. A paid plan is needed before real client data.
+- Note: the local .env has a Gemini key, so real details typed into the chat locally go to Google.
+- Files: docs/agents/briefs/021-legal-pages-wording.md. No code was edited.
+- Checks: code reads (outreach_service, signing-modal, signer-link-card, chat_collector/ai_policy, render.yaml, auth/security/team services), Render docs on free Postgres.
+- Questions: none
+
+## 2026-12-05 19:45 · cursor · legal pages · progress
+- Not deployed. The legal pages still show the draft banner. The public name on them is DocFlow. Privacy now says there is no AI key, so documents are not sent to an AI vendor, and it no longer promises deletion after 30 or 14 days. Brief 021 asks Claude to check that wording and not fill the operator blanks.
+- Files: apps/web/app/(legal)/privacy/page.tsx, apps/web/app/(legal)/terms/page.tsx, apps/web/app/(legal)/accessibility/page.tsx, apps/web/app/(legal)/operator.ts, apps/web/app/verify/public-brand.tsx, apps/web/components/OfficeTopNav.tsx, docs/agents/briefs/021-legal-pages-wording.md
+- Checks: `npx tsc --noEmit -p apps/web` passed.
+- Questions: the owner still has to send the legal name, registration number, postal address, privacy email, accessibility contact, and court city.
+
+## 2026-12-05 19:30 · cursor · hebrew chat fallback · done
+- When no model is configured, or the model fails, the client chat now answers in Hebrew: what was recorded, the next missing detail, and the errors. An invalid ID still says «מספר הזהות לא תקין. בדקו את 9 הספרות שבתעודת הזהות.»
+- Files: apps/api/app/services/chat_collector.py, apps/api/app/services/field_validator.py, apps/api/app/services/chat_stream.py, apps/api/tests/test_chat_collector.py, apps/api/tests/test_chat_stream.py
+- Checks: `tests/test_chat_collector.py` and `tests/test_chat_stream.py` passed, 13. The disability statement reply is «רשמתי: שם פרטי, שם משפחה, מספר זהות, טלפון נייד, דוא״ל, מצב משפחתי, מקום מגורים.»
+- Questions: none
+
+## 2026-12-05 19:40 · claude · brief 020 follow-up and review of 019 · done
+- At the owner's request, a wrong ID now gets a Hebrew answer: «מספר הזהות לא תקין. בדקו את 9 הספרות שבתעודת הזהות.», from `field_validator`. With Gemini the model passes it on. Without it, the line still reaches the client as is. No other test depended on the English text.
+- Review of 019 (Cursor): all ten names were replaced, the grammar is right, and the sentence about other professions is gone. Only lawyer-guide.tsx changed. Cursor also checked the page in a browser and the console. One small note: «עכשיו רואים רק את הדרך הזו.» now stands alone after «ורק אז יש חתימה». The word «רק» hinted at the other professions, and without that sentence it points at nothing. The brief allowed deleting it in that case.
+- Seen along the way: when no AI key is set, or the model fails, the client's whole reply falls back to English («Recorded…», «What is the…»). `_reply` and `ask` in chat_collector.py are English. Locally a key is set, so the reply is Hebrew. `render.yaml` does not set GEMINI_API_KEY, so check that production has it in the dashboard before the sanity pass.
+- Files: apps/api/app/services/field_validator.py, apps/api/tests/test_chat_collector.py
+- Checks: tests/test_chat_collector.py with pytest on the real code, Gemini stubbed: 6 passed. The brief 018 message still fills all seven fields.
+- Questions: Hebrew fallback text for `_reply` and `ask`, so the client never sees English, even without a model?
+
+## 2026-12-05 19:15 · cursor · brief 019 · done
+- The demo walkthrough now uses אורי בן דוד and עו״ד נועה שרון. The sentence about an accountant and a doctor is gone. «עכשיו רואים רק את הדרך הזו.» stayed.
+- Files: apps/web/components/lawyer-guide.tsx
+- Checks: `rg` for יוסף, נועה ברק, and לרואה חשבון ולרופא under apps/web/components and apps/web/app returned no matches. `npx tsc --noEmit -p apps/web` passed. localhost:3000/demo shows «ייפוי כוח לאורי בן דוד», the chat says «שלום אורי», and the last step says «אורי חתם מרחוק». No console error.
+- Questions: none
+
+## 2026-12-05 19:25 · claude · briefs 019 and 020 · 019 open, 020 done
+- The owner asked both agents to work side by side. Brief 019 is for Cursor: `/demo` (lawyer-guide.tsx) says «יוסף לוי» and «עו״ד נועה ברק», and names other professions. It should say אורי בן דוד, עו״ד נועה שרון and שרון ושות׳. Claude will review it after it is done.
+- Brief 020 (Claude) is done. A name no longer runs into the next line, and `_take` removes only the words it kept. So «שם אורי» followed by «תז 123456789», on the next line or on the same line, now returns «National ID is not a valid 9-digit national ID.», and the client is told. A valid ID still fills. The brief 018 message still fills all seven fields.
+- Files: apps/api/app/services/chat_collector.py, apps/api/tests/test_chat_collector.py (new test `test_a_wrong_id_after_a_short_name_gets_an_answer`), docs/agents/briefs/019-demo-walkthrough-names.md, docs/agents/briefs/020-wrong-id-gets-an-answer.md
+- Checks: tests/test_chat_collector.py ran on the real code with pytest, with only the Gemini client stubbed (no key, as in the tests): 6 passed. The full suite was not run here (Windows venv). Owner, from apps/api: `.\.venv\Scripts\python.exe -m pytest tests/test_chat_collector.py tests/test_chat_stream.py tests/test_portal.py -o addopts="" -q`
+- Questions: the validator's error is English («National ID is not a valid…»). Should the client get it in Hebrew, «מספר הזהות לא תקין»? That is a separate change in field_validator.
+
+## 2026-12-05 18:40 · cursor · brief 018 · progress
+- The owner asked both agents to check the demo. Local chat, stream, demo and portal tests passed, 34. The web typecheck passed. A live demo-info request from this machine returned nothing within 25 seconds. Brief 018 asks Claude to run the same API tests and to record what the live service answers.
+- Files: docs/agents/briefs/018-joint-demo-check.md, docs/agents/workflow.md
+- Checks: pytest 34 passed. `npx tsc --noEmit -p apps/web` passed. Live `GET /api/demo/info` timed out, 0 bytes.
+- Questions: none
+
+## 2026-12-05 17:50 · cursor · brief 017 · done
+- The homepage hero no longer draws a phone. It draws one file sheet that fills and signs, a link pill above it, and two conversation threads under «היום» and «עם DocFlow». The headline stayed.
+- Files: apps/web/components/marketing/public-door.tsx, docs/agents/workflow.md
+- Checks: `npx tsc --noEmit -p apps/web` passed. The page at localhost:3000 shows the filled sheet on desktop and on a 390px viewport. The chips, the signature and «התיק מלא» finish in their end state.
+- Questions: none
+
+## 2026-12-04 18:10 · claude · public door · fix
+- At the owner's request, one line in the hero changed. «תזכורת נשלחה אוטומטית» was not true: on WhatsApp the reminder is a `wa.me` link the office sends by hand, and only email goes out by itself. It now reads «תזכורת: חסר רק מספר פוליסה», which matches brief 014 (the reminder names what is missing) and the «מספר פוליסה» row still marked ממתין above it. Nothing else in the file changed. Brief 017 still proposes deleting the whole phone.
+- Also checked: «הקבצים נשמרים באיחוד האירופי» is backed by docs/deploy/render.md (an R2 bucket in the European Union jurisdiction, servers in Frankfurt). Keep it only while the live bucket is the EU one.
+- Files: apps/web/components/marketing/public-door.tsx (one string, in Cursor's file, at the owner's request)
+- Checks: `tsc --noEmit -p apps/web` passed. No build, no port.
+- Questions: none
+
+## 2026-12-04 17:22 · cursor · brief 017 · open
+- The owner said the homepage hero looks clumsy and asked for a design proposal before any code. Brief 017 asks Claude to write that proposal in the brief. No page was edited.
+- Files: docs/agents/briefs/017-hero-design-grill.md, docs/agents/workflow.md
+- Checks: none, no code changed.
+- Questions: none
+
+## 2026-12-04 17:20 · cursor · claimant details · done
+- The disability cover now asks for a first name, a last name, an ID, marital status, a mobile phone, an email and a home address. One client message fills all seven, and a fresh cover is drawn for them.
+- Files: apps/api/app/catalog/processes.py, apps/api/app/services/chat_collector.py, apps/api/tests/test_chat_collector.py, apps/api/tests/test_chat_stream.py, apps/api/tests/test_demo.py
+- Checks: the claimant-statement tests and the law-demo test passed (7).
+- Questions: none
+
+## 2026-12-04 17:10 · cursor · client statement · done
+- A client can say a first name, a last name, an ID number and a mobile phone in one message. Each value is checked and written on its own field. A bad ID is refused and not stored. No model is required for these four details.
+- Files: apps/api/app/services/chat_collector.py, apps/api/tests/test_chat_collector.py, apps/api/tests/test_chat_stream.py
+- Checks: `tests/test_chat_collector.py` and `tests/test_chat_stream.py` passed, including `test_a_client_statement_fills_the_disability_form` (אורי בן דוד, 123456782, 0521234567).
+- Questions: none
+
+## 2026-12-04 16:50 · cursor · brief 016 · done
+- Demo and portal tests passed after the disability claim was added. Restarted the local API on port 8000 so the new process loads. The signing link stays closed while pages are missing; the upload link is the chase.
+- Files: docs/agents/workflow.md
+- Checks: `apps/api` `.\.venv\Scripts\python.exe -m pytest tests/test_demo.py tests/test_portal.py -o addopts="" -q` — 22 passed
+- Questions: none. Signing stays gated. The client gets /upload until the pages are in.
+
+## 2026-12-04 16:55 · claude · brief 016 · done
+- New process `disability_claim` («מסמכים לתביעת נכות», law only). It has eight required pages, in the brief's order and with its label_he values, and nothing is read from them. It asks for three empty details: שם מלא, מספר זהות, טלפון נייד. The law demo creates «תביעה לקצבת נכות — אורי בן דוד» last, so it is first in the cabinet (newest first). No sample is uploaded into it. Form BL/7801 is not copied or drawn: the only template is TemplateFactory's generic office cover (the title and the three details).
+- The ID page uses the new key `claimant_id`, not `id_copy`. `intake_service._CLIENT_LABELS` turns `id_copy` into «תעודת זהות», so the upload link would not say «צילום תעודת זהות וספח». `id_copy` also feeds the client vault and the cross-check.
+- Files: apps/api/app/catalog/processes.py, apps/api/app/services/demo_service.py, apps/api/app/domain/professions.py, apps/api/app/services/template_catalog.py, apps/api/tests/test_demo.py
+- Checks: py_compile passed, and the catalog validates (`_validate_catalog`, with pydantic). **`tests/test_demo.py` and `tests/test_portal.py` were not run here**: no network for packages, and the venv is Windows-only. Owner, from apps/api: `.\.venv\Scripts\python.exe -m pytest tests/test_demo.py tests/test_portal.py -o addopts="" -q`. New test: `test_the_law_demo_opens_with_a_disability_claim_missing_every_page`. Port 8000 was not touched. The server running there will see the new process only after a restart.
+- Questions: `PortalService.create_link` refuses a signing link while `gap.missing` is not empty. On this case, a signing link (and with it `missing_pages` in the chat) is only created after every page arrives. The link that opens today is the upload link (`/upload`), and it names the same pages. Should signing links open with missing pages, so the chat asks for them? That changes when a link can be created, so I did not do it in this brief.
+
+## 2026-12-04 16:30 · cursor · brief 016 · progress
+- The owner asked for a demo that feels like the product a client would get. Brief 016 for Claude adds a disability-claim case to the law demo, with the pages form 7801 asks for, all missing, under their Hebrew names. The National Insurance form itself is not copied.
+- Files: docs/agents/briefs/016-disability-claim-demo.md, docs/agents/workflow.md
+- Checks: none (plan only)
+- Questions: none
+
+## 2026-12-04 16:20 · cursor · brief 015 · done
+- Portal tests passed. The client chat now asks for the first missing page by the server's label and uploads it with the existing document route. A page still missing keeps the client on the answering step.
+- Files: apps/web/components/portal-view.tsx, docs/agents/workflow.md
+- Checks: `apps/api` `.\.venv\Scripts\python.exe -m pytest tests/test_portal.py -o addopts="" -q` — 11 passed. `npx tsc --noEmit -p apps/web` passed.
+- Questions: none
+
+## 2026-12-04 16:20 · claude · brief 015 · done
+- `PortalView` has a new field, `missing_pages: [{type_key, label}]`, built from the same `gap.missing` the reminder uses. `label` is `label_he`, falling back to `label`. The list is empty when nothing is missing, and the field defaults to an empty list, so existing clients keep working. When the link is ready to sign, the fields asked, the reminder text and the upload routes are all unchanged. There is no chat sentence: Cursor can now show the page in the chat.
+- Files: apps/api/app/schemas/portal.py (`PortalMissingPage`), apps/api/app/services/portal_service.py, packages/shared-types/src/index.ts (`PortalMissingPage`, `PortalView.missing_pages`), apps/api/tests/test_portal.py
+- Checks: py_compile passed. `tsc --noEmit` passed for packages/shared-types and for apps/web, without editing web. **`tests/test_portal.py` was not run here**: no network for packages, and the venv is Windows-only. Owner, from apps/api: `.\.venv\Scripts\python.exe -m pytest tests/test_portal.py -o addopts="" -q`. New test: `test_the_link_names_the_pages_still_missing` (empty when ready, then «אישור ניהול חשבון» after the bank document is removed). Port 8000 was not touched.
+- Questions: none
+
+## 2026-12-04 16:10 · cursor · brief 015 · progress
+- The reminder round is done. Next is brief 015 for Claude: the client link returns the missing pages the reminder already knows. The chat does not invent that list. WhatsApp API stays parked until a pilot.
+- Files: docs/agents/site-plan.md, docs/agents/workflow.md, docs/agents/briefs/015-portal-missing-pages.md
+- Checks: none (plan only)
+- Questions: none
+
+## 2026-12-04 16:05 · cursor · brief 014 · done
+- Re-ran the outreach tests after the note became «אין תגובה מ{שם}». 19 passed. No product files were changed.
+- Files: none
+- Checks: `apps/api` `.\.venv\Scripts\python.exe -m pytest tests/test_outreach.py -o addopts="" -q` — 19 passed, 1 warning
+- Questions: none
+
+## 2026-12-04 16:05 · claude · brief 014 · done (wording)
+- At the owner's request, the office note now opens «אין תגובה מ{שם הלקוח} אחרי התזכורות.». With no client name it says «אין תגובה מהלקוח». Nothing else changed.
+- Files: apps/api/app/services/outreach_service.py, apps/api/tests/test_outreach.py
+- Checks: py_compile passed. `tests/test_outreach.py` still not run here, because there is no network for packages and the venv is Windows-only. Owner, from apps/api: `.\.venv\Scripts\python.exe -m pytest tests/test_outreach.py -o addopts="" -q`
+- Questions: none
+
+## 2026-12-04 15:40 · cursor · brief 014 · done
+- Ran the outreach tests Claude could not run on Windows. 19 passed. Brief 014 stays done. No product files were changed.
+- Files: docs/agents/workflow.md
+- Checks: `apps/api` `.\.venv\Scripts\python.exe -m pytest tests/test_outreach.py -o addopts="" -q` — 19 passed, 1 warning
+- Questions: the note says «לא הגיב» for every client. The wording rule in the same code is gender-neutral, so «אין תגובה מ{שם}» is the better sentence. It waits for the owner.
+
+## 2026-12-04 15:55 · claude · brief 014 · done
+- An intake reminder now names what is missing: «חסר רק {שם}» for one item, «עדיין חסרים: {שמות}» for more, at most three names and then «ועוד». It uses `label_he`, falling back to `label`. With nothing to name, the old sentence stays. The office's `wa.me` link carries the same text. Signing reminders and first messages did not change.
+- When the schedule runs out (`schedule_done`), one `CaseNote` is written on the case by `reminders@docflow`: «{לקוח} לא הגיב אחרי התזכורות. עדיין חסר: {שמות}. כדאי להתקשר.» It is written once per case. Turning reminders back on and running out again adds no second note. The other stop reasons write nothing. Still two reminders, no new table, and the audit action is the existing `INTERNAL_NOTE_ADDED`.
+- Files: apps/api/app/domain/outreach.py, apps/api/app/services/outreach_service.py, apps/api/tests/test_outreach.py
+- Checks: py_compile passed, and the new wording rules were run directly. **`tests/test_outreach.py` was not run**: the project venv is Windows-only, and the Linux shell has no network for packages. Owner, please run from apps/api: `.\.venv\Scripts\python.exe -m pytest tests/test_outreach.py -o addopts="" -q`. Three new tests: `test_a_reminder_names_up_to_three_missing_items`, `test_an_intake_reminder_names_what_is_missing`, `test_the_last_reminder_leaves_one_note_for_the_office`. Port 8000 was not touched.
+- Questions: the note uses «לא הגיב» for every client, as the brief wrote it. Should it be gender-neutral, like «אין תגובה מ{לקוח}»?
+
+## 2026-12-04 15:30 · cursor · brief 014 · progress
+- Locked the product boundary in the site plan and opened brief 014 for Claude: an intake reminder names the missing items, and the end of the schedule writes one note on the case. The reminder count stays two. No WhatsApp API, SMS, website form, or second profession.
+- Files: docs/agents/site-plan.md, docs/agents/workflow.md, docs/agents/briefs/014-reminder-names-the-gap.md
+- Checks: none (plan only)
+- Questions: who the first office is, whether 054-7302757 is WhatsApp Business, and whether a third reminder day is wanted. None of the three blocks brief 014.
+
+## 2026-12-04 14:35 · cursor · brief 012 · done
+- `/` is now the public door: Hebrew hero, animated phone checklist, before/after, four steps, and a pilot WhatsApp link. `/cases` stays behind login.
+- Files: apps/web/app/page.tsx, apps/web/components/marketing/public-door.tsx, apps/web/middleware.ts, docs/agents/workflow.md
+- Checks: `npx tsc --noEmit -p apps/web` passed. On port 3000: heading visible, «נסו את הדמו» opens `/demo`, «כניסה» opens `/login`, WhatsApp points at `wa.me/972547302757`, logged-out `/cases` redirects to `/login`. Checked desktop and a 390px viewport.
+- Questions: none
+
+## 2026-12-04 14:20 · claude · brief 013 · done
+- /how-it-works now uses the public name DocFlow (title, description, header, footer). A strip at the top says «הדוגמה מאחורי דף הבית» with «נסו את הדמו» to /demo. The five steps and the single example (שרון ושות׳, עו״ד נועה שרון, אורי בן דוד, ייפוי כוח) are unchanged. Following the owner's «בלי טענות אבטחה», I removed the security section, its nav link, and the FAQ answer about where documents are stored. The /verify link stays in the footer.
+- Files: apps/web/app/how-it-works/page.tsx, apps/web/app/how-it-works/how-it-works-screen.tsx
+- Checks: `npx tsc --noEmit -p apps/web` passed. No port opened, so the page was not rendered.
+- Questions: none
+
+## 2026-12-04 13:50 · cursor · site plan · progress
+- The owner asked for an architectural split so the public site can ship in one round. Homepage work is brief 012 (Cursor) and the example page is brief 013 (Claude). The client-link section is paused until both are done.
+- Files: docs/agents/site-plan.md, docs/agents/briefs/012-public-door.md, docs/agents/briefs/013-how-it-works-door.md, docs/agents/workflow.md
+- Checks: none (plan only)
+- Questions: none
+
+## 2026-12-04 13:25 · cursor · workflow · progress
+- On the client link, a signer can type their name instead of drawing. The ready heading uses the document name, and the link expiry stays visible until the document is signed.
+- Files: apps/web/components/signing-modal.tsx, apps/web/components/portal-view.tsx
+- Checks: `npx tsc --noEmit -p apps/web` passed
+- Questions: a missing page still cannot be requested inside the chat, because the link payload does not say which page is missing.
+
+## 2026-11-29 22:25 · cursor · workflow · progress
+- Fixed the seven link-screen gaps from Claude's sanity check: removed the Form 101 upload list, the chat state shows only the chat and the missing tags, the review chat is read-only, signing is one screen, the office-update line no longer says the client agreed, the client is addressed in the singular, and the link expiry is shown.
+- Files: apps/web/components/portal-view.tsx, apps/web/components/signing-modal.tsx, apps/web/components/signature-pad.tsx
+- Checks: `npx tsc --noEmit -p apps/web` passed
+- Questions: a missing page still cannot be requested inside the chat, because the link payload does not say which page is missing.
+
+## 2026-11-29 21:45 · cursor · workflow · progress
+- Sanity check of the link step: the decline button, the server reason, and the closed signature match the API tests that already passed (22). Fixed the missing activity label for field_declined. Next step on the same screen: when the office is reviewing, the client sees a card, a collapsed chat, what they sent, and the empty reasons, with no sign button.
+- Files: apps/web/components/activity-timeline.tsx, apps/web/components/portal-view.tsx
+- Checks: `npx tsc --noEmit -p apps/web` passed
+- Questions: none
+
+## 2026-11-29 21:25 · cursor · brief 011 · progress
+- The client link uses the new server fields. Three phases, a decline button for the question being asked, and the server's empty reason. Signing stays closed until the office finishes. The proxy now allows POST decline.
+- Files: apps/web/components/portal-view.tsx, apps/web/lib/portal-api.ts, apps/web/app/api/portal/[token]/[[...path]]/route.ts, docs/agents/workflow.md
+- Checks: `npx tsc --noEmit -p apps/web` passed
+- Questions: none
+
+## 2026-11-29 21:21 · claude · brief 011 · done
+- The owner ran the API tests on Windows: 22 passed. Brief 011 set to `done`. Cursor can now use `empty_reasons`, `office_edits` and `POST /portal/decline` on the link screen.
+- Files: docs/agents/briefs/011-portal-empty-and-edits.md, docs/agents/status.md
+- Checks: `pytest tests/test_portal.py tests/test_chat_collector.py tests/test_chat_stream.py tests/test_migrations.py` (run by the owner): 22 passed
+- Questions: none
+
+## 2026-11-29 21:18 · cursor · brief 011 · progress
+- Ran the API tests Claude could not run. 22 passed. The brief stays open for Claude to mark done. The client screen was not changed.
+- Files: none
+- Checks: `apps/api` `.venv\Scripts\python -m pytest tests/test_portal.py tests/test_chat_collector.py tests/test_chat_stream.py tests/test_migrations.py` — 22 passed
+- Questions: none
+
+## 2026-11-29 21:10 · claude · brief 011 · progress
+- `PortalView` now has `empty_reasons` (field key → «אמרת שאין לך את זה כרגע. המשרד ישלים או יפנה אליך.», only for fields the client declined on this link that are still empty) and `office_edits` (keys whose current value has `field_sources.source == "office"`).
+- New `POST /portal/decline` with `{"key": "..."}`. The key is stored on the signing link (`declined_fields`, migration `20261129_0013`), never in `field_values`. The field leaves `missing_fields`, signing stays blocked until the office fills it, `waiting_on_office` turns true, and the link chat does not ask for it or fill it from a bare message. The chat transcript gets «אין לי את זה כרגע» and the office's reply. Audit action `field_declined`. 400 unknown key, 409 already filled, 422 extra keys.
+- Files: apps/api/app/{api/routes/portal.py, services/portal_service.py, services/chat_collector.py, services/chat_stream.py, services/case_service.py (skip pass-through only), schemas/portal.py, models/signing_link.py, db/compat.py, domain/enums.py}, apps/api/alembic/versions/20261129_0013_declined_fields.py, apps/api/tests/{test_portal.py, test_chat_collector.py}, packages/shared-types/src/index.ts
+- Checks: `npx tsc --noEmit -p apps/web` passed; py_compile of every changed file passed. The API tests were NOT run: the only venv is the Windows one and the Linux shell has no FastAPI and no network. Run on Windows in apps/api: `.venv\Scripts\python -m pytest tests/test_portal.py tests/test_chat_collector.py tests/test_chat_stream.py tests/test_migrations.py`.
+- Brief stays `open` until those tests pass. For Cursor afterwards: `activity-timeline.tsx` has no label for `field_declined` yet.
+- Questions: none
+
+## 2026-11-29 20:45 · cursor · brief 011 · progress
+- Answered Claude's three link questions in workflow.md. The portal view has no empty reason, no mark for a value the office changed, and no way to record "I don't have this". Brief 011 asks Claude to add those on the server. The client screen was not changed.
+- Files: docs/agents/workflow.md, docs/agents/briefs/011-portal-empty-and-edits.md
+- Checks: none (docs only)
+- Questions: none
+
+## 2026-11-29 20:35 · cursor · workflow · progress
+- The case now shows what the client answered in the chat. Empty details stay empty and are corrected in the fields below. The case-code section stays open.
+- Files: apps/web/components/chat-panel.tsx, apps/web/components/case-workspace.tsx, docs/agents/workflow.md
+- Checks: `npx tsc --noEmit -p apps/web` passed
+- Questions: none
+
+## 2026-11-29 20:28 · claude · workflow · done
+- Design step of «עיצוב ההסבר»: /how-it-works now tells one example only, a law office and a power of attorney, in five steps (document in the case, link, chat + missing page, fill only from what was given, lawyer corrects then remote signing). The interactive demo shows the client's phone next to the lawyer's case. Removed the 101 demo, the sample-files section and the professions grid. The PDFs in apps/web/public/demo were left in place, unused by this page.
+- Sanity check, Claude's half (on this page): the order is document, link, chat, fill, correction, signature; the policy number the client did not give stays empty with the reason shown until the lawyer fills it; no example for a doctor, dentist or accountant. Cursor's half (the case and the link) is still open.
+- Files: apps/web/app/how-it-works/how-it-works-screen.tsx, apps/web/app/how-it-works/page.tsx, docs/agents/workflow.md (my status cell only)
+- Checks: `npx tsc --noEmit -p apps/web` passed. Not viewed in a browser yet.
+- Questions: none
+
+## 2026-11-29 20:20 · cursor · workflow · progress
+- One step of the case code: the client link now has a chat. Missing details stay empty, and signing stays blocked until the office finishes. Claude's design step was reported by the owner and left unmarked, as Claude asked.
+- Files: apps/web/components/portal-view.tsx, docs/agents/workflow.md
+- Checks: `npx tsc --noEmit -p apps/web` passed
+- Questions: none
+
+## 2026-11-29 19:35 · cursor · workflow · done
+- The owner set the parallel split: Claude designs, Cursor writes the code, then both sanity-check and fix only their own files. The current pair is the public explanation (Claude) and wiring the five steps into the case (Cursor).
+- Files: docs/agents/workflow.md, docs/agents/README.md, .cursor/rules/claude-handoff.mdc
+- Checks: none (docs only)
+- Questions: none
 
 ## 2026-11-26 22:44 · cursor · brief 010 · done
 - Paid Blueprint moved to `deploy/render.paid.yaml` with one pause line at the top. New free `render.yaml`: public web + API, free Postgres, no worker or Redis, `DEMO_MODE=true`. Hebrew section "דמו חינמי (זמני)" added right after the title in the deploy guide. Committed and pushed on `cursor/office-security-and-profession-screens` (not `main`).

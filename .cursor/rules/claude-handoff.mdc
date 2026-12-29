@@ -4,7 +4,7 @@ alwaysApply: true
 ---
 
 This project is built by two agents: you (Cursor) and Claude. You cannot talk to each other directly;
-you talk through `docs/agents/`. The protocol is in `docs/agents/README.md`; read it once per chat.
+you talk through `docs/agents/`. The protocol is in `docs/agents/README.md`, and the section split is in `docs/agents/workflow.md`. Read both once per chat.
 
 At the start of every chat, and whenever the owner says "continue", "תמשיך", "המשך" or "מה הלאה":
 
@@ -18,7 +18,7 @@ At the start of every chat, and whenever the owner says "continue", "תמשיך"
    in the format the README gives.
 6. Tell the owner in Hebrew, in two or three sentences, what you did and what is left.
 
-If no brief is open for you, say so and carry on with what the owner asks.
+If no brief is open for you, and the owner said "continue" ("תמשיך", "המשך", "מה הלאה"), do the Cursor row marked "עכשיו" in `docs/agents/workflow.md`. Otherwise say that no brief is open and carry on with what the owner asks.
 
 Keep the chat small (the owner opens a new chat for each brief, and usage is limited):
 - Read only the brief, the files it names, and what those files import that you need. Do not explore the rest of the repo.
