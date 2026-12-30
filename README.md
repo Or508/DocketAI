@@ -9,10 +9,12 @@ DocFlow takes a bundle of PDFs and scans, reads and classifies each file against
 ![Next.js 15](https://img.shields.io/badge/Next.js-15-000000?logo=nextdotjs&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
-![Pytest](https://img.shields.io/badge/pytest-475%20passing-0A9EDC?logo=pytest&logoColor=white)
+![Pytest](https://img.shields.io/badge/pytest-486%20passing-0A9EDC?logo=pytest&logoColor=white)
 [![CI](https://github.com/Or508/DocketAI/actions/workflows/ci.yml/badge.svg)](https://github.com/Or508/DocketAI/actions/workflows/ci.yml)
 
-> **Project status:** DocFlow is a working portfolio system, not a hosted product yet. With `DEMO_MODE=true`, anyone can open a private sandbox office with synthetic data from `/demo`. Office routes otherwise require a staff login, and the API stays private behind the Next.js proxies. See [Known limitations](#known-limitations-and-roadmap).
+**Live demo:** https://docflow.oryosef.dev · [82-second explainer video (Hebrew captions)](https://docflow.oryosef.dev/demo/docflow-explainer.mp4)
+
+> **Project status:** DocFlow is a working portfolio system with a live demo, not a commercial product. With `DEMO_MODE=true`, anyone can open a private sandbox office with synthetic data from `/demo`. Office routes otherwise require a staff login, and the API stays private behind the Next.js proxies. See [Known limitations](#known-limitations-and-roadmap).
 
 ## Contents
 
@@ -303,7 +305,7 @@ The service is `clamav/clamav:1.5.4`, published only on `127.0.0.1:3310`. Set `C
 
 ## Testing and quality
 
-The API suite has 475 tests across 56 files. It runs on a temporary SQLite database and needs no external services. moto stands in for S3. To run the same suite against an S3-compatible server such as the compose RustFS, create a bucket and export `TEST_S3_ENDPOINT`, `TEST_S3_BUCKET`, `TEST_S3_REGION`, `TEST_S3_ACCESS_KEY_ID`, `TEST_S3_SECRET_ACCESS_KEY`, and `TEST_S3_FORCE_PATH_STYLE`, then run `pytest` from `apps/api`. Tests that read the local directory directly are skipped in that mode.
+The API suite has 486 tests across 56 files. It runs on a temporary SQLite database and needs no external services. moto stands in for S3. To run the same suite against an S3-compatible server such as the compose RustFS, create a bucket and export `TEST_S3_ENDPOINT`, `TEST_S3_BUCKET`, `TEST_S3_REGION`, `TEST_S3_ACCESS_KEY_ID`, `TEST_S3_SECRET_ACCESS_KEY`, and `TEST_S3_FORCE_PATH_STYLE`, then run `pytest` from `apps/api`. Tests that read the local directory directly are skipped in that mode.
 
 GitHub Actions runs the same checks on pushes and pull requests to `main`. The workflow is [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 
