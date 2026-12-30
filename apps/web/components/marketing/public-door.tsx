@@ -249,6 +249,21 @@ export function PublicDoor() {
           <FileSheet />
         </section>
 
+        <section className="mx-auto max-w-5xl px-5 pb-14" aria-labelledby="video-title">
+          <h2 id="video-title" className={`${frank.className} text-3xl font-medium`}>רואים את זה בדקה וחצי</h2>
+          <video
+            className="mt-6 aspect-video w-full rounded-3xl border border-[#1c2b3a]/10 bg-white"
+            controls
+            playsInline
+            preload="none"
+            poster="/demo/explainer-poster.jpg"
+            aria-label="סרטון הסבר על DocFlow, עם כתוביות בעברית, ללא קול"
+          >
+            <source src="/demo/docflow-explainer.mp4" type="video/mp4" />
+            <a href="/demo/docflow-explainer.mp4">להורדת הסרטון</a>
+          </video>
+        </section>
+
         <section className="bg-[#efe7da] py-14" aria-label="לפני ואחרי">
           <div className="mx-auto grid max-w-5xl gap-4 px-5 md:grid-cols-2">
             <Thread

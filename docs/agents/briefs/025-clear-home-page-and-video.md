@@ -1,4 +1,4 @@
-Status: in-progress (cursor)
+Status: done
 For: cursor
 
 # 025 · A visitor understands what DocFlow is and who it is for, then the video

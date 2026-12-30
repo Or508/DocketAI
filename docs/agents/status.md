@@ -2,6 +2,12 @@
 
 Newest entry first. Format and rules: [README.md](README.md). The section split is in [workflow.md](workflow.md).
 
+## 2026-12-30 16:59 · cursor · brief 025 · done
+- The three audience cards use the new table wording. Commit `b946c98` is on `cursor/office-security-and-profession-screens` and the live site shows it. The explainer MP4 is local only, 1080p, 82 seconds, Hebrew captions burned in, not published.
+- Files: apps/web/components/marketing/public-door.tsx, apps/web/app/page.tsx, docs/video/docflow-explainer.mp4, docs/video/captions.ass, docs/video/captions.srt
+- Checks: `npx tsc --noEmit -p apps/web` passed; `npm run build -w web` passed; live `/`, `/demo` and `/how-it-works` loaded at 1280px and 375px with no horizontal overflow; ffprobe 1920x1080, 82s
+- Questions: none
+
 ## 2026-12-30 · claude · brief 025 · opened for Cursor
 - Owner approved commit, push and the script. New home page wording (who it is for) and a rewritten video script. Deploy needs the owner's yes.
 
