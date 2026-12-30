@@ -1,4 +1,4 @@
-Status: blocked
+Status: done
 For: cursor
 
 # 024 · Make the tests green, then ask to commit and push
@@ -26,3 +26,5 @@ Show the owner `docs/video/script.md`. Record only after the owner approves it.
 - Sections 1 and 2 are done (486 passed). Waiting for the owner's yes to commit and push, and for approval of `docs/video/script.md`.
 
 ## Answers
+
+- 2026-12-30, owner: commit, push and the script are approved (commit 15d7547 is on origin). The script was then rewritten; brief 025 records the new one.

@@ -18,6 +18,25 @@ const WHATSAPP =
 
 const DETAILS = ["שם פרטי", "שם משפחה", "מספר זהות", "טלפון", "מצב משפחתי", "דוא״ל", "כתובת"];
 
+const AUDIENCES = [
+  {
+    title: "משרדי עורכי דין",
+    text: "תביעת נכות: הדפים שחסרים, כולל ייפוי הכוח, מופיעים בשמם, והלקוח משלים אותם מהנייד.",
+  },
+  {
+    title: "מרפאות שיניים",
+    text: "טפסי הסכמה, תוכנית טיפול ושאלון רפואי, נחתמים לפני שהמטופל מגיע.",
+  },
+  {
+    title: "משרדי תיווך ונדל״ן",
+    text: "תיק עסקת נדל״ן קיים במערכת. את ההתאמה למשרד שלכם עושים איתנו בפיילוט.",
+  },
+  {
+    title: "משאבי אנוש",
+    text: "תיק קליטת עובד קיים: טופס 101, תעודת זהות ואישור חשבון בנק. את ההתאמה לארגון עושים איתנו בפיילוט.",
+  },
+];
+
 const STEPS = [
   "מגדירים מה חסר בתיק",
   "שולחים קישור בוואטסאפ",
@@ -209,7 +228,7 @@ export function PublicDoor() {
               די לרדוף אחרי הלקוח בוואטסאפ.
             </h1>
             <p className="mt-5 max-w-md text-lg leading-8">
-              שולחים קישור אחד. הלקוח משלים מה שחסר וחותם. המשרד מקבל תיק מלא.
+              DocFlow אוסף מהלקוח פרטים, מסמכים וחתימה בקישור אחד. לעסקים שכל תיק אצלם מתחיל בניירת.
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
               <Link
@@ -225,6 +244,7 @@ export function PublicDoor() {
                 דברו איתנו בוואטסאפ
               </a>
             </div>
+            <p className="mt-4 text-sm text-[#8a8175]">הדמו פתוח בלי הרשמה, עם פרטים לדוגמה בלבד.</p>
           </div>
           <FileSheet />
         </section>
@@ -247,6 +267,25 @@ export function PublicDoor() {
               bubble="bg-[#f6f1e8]"
             />
           </div>
+        </section>
+
+        <section className="mx-auto max-w-5xl px-5 py-16" aria-labelledby="for-whom">
+          <h2 id="for-whom" className={`${frank.className} text-3xl font-medium`}>
+            למי זה מתאים
+          </h2>
+          <ul className="mt-6 grid gap-4 md:grid-cols-2">
+            {AUDIENCES.map((item) => (
+              <li key={item.title} className="rounded-3xl bg-white px-5 py-5">
+                <h3 className="text-lg font-medium">{item.title}</h3>
+                <p className="mt-2 leading-7">{item.text}</p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 text-lg leading-8">
+            <a href={WHATSAPP} className="font-medium text-[#0f7a5a] underline-offset-4 hover:underline">
+              התהליך אצלכם אחר? ספרו לנו אילו מסמכים אתם אוספים.
+            </a>
+          </p>
         </section>
 
         <section className="mx-auto max-w-5xl px-5 py-16">

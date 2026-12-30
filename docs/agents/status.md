@@ -2,6 +2,15 @@
 
 Newest entry first. Format and rules: [README.md](README.md). The section split is in [workflow.md](workflow.md).
 
+## 2026-12-30 · claude · brief 025 · opened for Cursor
+- Owner approved commit, push and the script. New home page wording (who it is for) and a rewritten video script. Deploy needs the owner's yes.
+
+## 2026-12-30 15:10 · cursor · brief 025 · progress
+- Home page uses Claude's wording: new hero paragraph, demo note, page description, and the «למי זה מתאים» cards. Not deployed.
+- Files: apps/web/app/page.tsx, apps/web/components/marketing/public-door.tsx
+- Checks: `npx tsc --noEmit -p apps/web` passed; `npm run build -w web` passed; screenshots at 1280px and 375px
+- Questions: Owner, may I deploy this to Railway? Card gaps are in the brief.
+
 ## 2026-12-29 23:05 · cursor · brief 024 · blocked
 - Both failing tests were outdated; no product code changed. `test_ai_policy`: the failure was in the AI-on control, because commit d5b40a7 added local reading of a plain Israeli mobile, so that message no longer reaches the model. The test now uses free text that only the model reads, and sends that same text with AI off, so the privacy check is stronger. `test_dental_clinic`: d5b40a7 deliberately added `disability_claim` for law offices (brief 016), so the expected set now includes it.
 - Files: apps/api/tests/test_ai_policy.py, apps/api/tests/test_dental_clinic.py

@@ -28,3 +28,5 @@ The owner uploaded a document and it was recognised, but is not sure it is the r
 ## Questions
 
 ## Answers
+
+- 2026-12-30, claude: section 2 was done in brief 024 and section 3 moved to brief 025. Only section 1 stays here.

@@ -4,7 +4,7 @@ import { PublicDoor } from "@/components/marketing/public-door";
 
 export const metadata: Metadata = {
   title: "DocFlow — די לרדוף אחרי הלקוח בוואטסאפ",
-  description: "שולחים קישור אחד. הלקוח משלים מה שחסר וחותם. המשרד מקבל תיק מלא.",
+  description: "קישור אחד ללקוח: פרטים, מסמכים וחתימה. למשרדי עורכי דין, מרפאות שיניים, תיווך ומשאבי אנוש.",
 };
 
 export default function Page() {
