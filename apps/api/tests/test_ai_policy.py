@@ -127,7 +127,9 @@ def test_with_ai_off_documents_and_chat_never_reach_a_model(client: TestClient, 
     body = _upload(client, on_case, tmp_path)
     assert "classify" in model.calls
     assert [item["document_type"] for item in body["gap"]["identified"]] == ["id_copy"]
-    assert client.post(f"/cases/{on_case}/chat", json={"message": "הטלפון שלי 0501234567"}).status_code == 200
+    # A plain Israeli mobile is read locally, so the message must be one only the model can read.
+    free_text = "אפשר להשיג אותי בטלפון של הבית"
+    assert client.post(f"/cases/{on_case}/chat", json={"message": free_text}).status_code == 200
     assert "extract" in model.calls
 
     # Off: the same work sends nothing. The file waits for the office to sort it.
@@ -137,8 +139,9 @@ def test_with_ai_off_documents_and_chat_never_reach_a_model(client: TestClient, 
     body = _upload(client, off_case, tmp_path)
     assert body["gap"]["identified"] == []
     assert [item["filename"] for item in body["gap"]["unrecognized"]] == ["scan.pdf"]
-    chatted = client.post(f"/cases/{off_case}/chat", json={"message": "הטלפון שלי 0501234567"})
-    assert chatted.status_code == 200, chatted.text
+    for message in (free_text, "הטלפון שלי 0501234567"):
+        chatted = client.post(f"/cases/{off_case}/chat", json={"message": message})
+        assert chatted.status_code == 200, chatted.text
     streamed = client.post(f"/cases/{off_case}/chat/stream", json={"message": "שלום"})
     assert streamed.status_code == 200
     assert model.calls == []

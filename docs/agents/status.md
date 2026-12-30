@@ -2,6 +2,16 @@
 
 Newest entry first. Format and rules: [README.md](README.md). The section split is in [workflow.md](workflow.md).
 
+## 2026-12-29 23:05 · cursor · brief 024 · blocked
+- Both failing tests were outdated; no product code changed. `test_ai_policy`: the failure was in the AI-on control, because commit d5b40a7 added local reading of a plain Israeli mobile, so that message no longer reaches the model. The test now uses free text that only the model reads, and sends that same text with AI off, so the privacy check is stronger. `test_dental_clinic`: d5b40a7 deliberately added `disability_claim` for law offices (brief 016), so the expected set now includes it.
+- Files: apps/api/tests/test_ai_policy.py, apps/api/tests/test_dental_clinic.py
+- Checks: `pytest -o addopts=""` 486 passed; `npx tsc --noEmit -p apps/web` passed; `npm run build -w web` passed
+- Questions: Owner, may I commit these changes and push `cursor/office-security-and-profession-screens` (4 ahead of origin)? Owner, do you approve `docs/video/script.md` for recording?
+- 2026-12-30 14:55: the owner approved the commit, the push, and the script.
+
+## 2026-12-29 · claude · brief 024 · opened for Cursor
+- Two tests still fail (test_ai_policy, test_dental_clinic). 024 covers them, commit/push and the video approval. No code changed.
+
 ## 2026-12-05 22:30 · claude · next step split · 022 open
 - Claude checked the live site on its own: the door, `/api/demo/info` (`{"enabled":true,…,"ttl_hours":24}`), and the privacy page, which says Railway / Virginia, demo banner, no backup. It matches what Cursor reported.
 - Next step is a first real law office on two real cases. Cursor: brief 022, a daily backup of the database and the files, plus one real restore with counts, before any real data. Buy nothing, and write any price under Questions. Claude: a pilot kit (first WhatsApp message, what the pilot includes, a checklist before the first real case, what to measure), written as a doc for the owner, not in the repo.

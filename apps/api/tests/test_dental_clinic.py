@@ -110,7 +110,7 @@ def test_the_catalog_shows_each_profession_its_own_processes(client: TestClient)
     dental = client.get("/processes", params={"profession": "dental_clinic"}).json()
     assert sorted(item["key"] for item in dental) == sorted(DENTAL_KEYS)
     law = {item["key"] for item in client.get("/processes", params={"profession": "law"}).json()}
-    assert law == {"bl_6101", "real_estate", "onboarding", "employee_onboarding"}
+    assert law == {"bl_6101", "real_estate", "onboarding", "employee_onboarding", "disability_claim"}
     assert client.get("/processes", params={"profession": "astronaut"}).status_code == 400
 
     templates = {item["process_type"]: item for item in client.get("/templates").json()}

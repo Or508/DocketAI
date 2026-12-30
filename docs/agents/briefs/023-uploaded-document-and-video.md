@@ -1,4 +1,4 @@
-Status: open
+Status: in-progress (cursor)
 For: cursor
 
 # 023 · Check the uploaded document, prepare the explainer video
