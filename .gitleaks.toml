@@ -19,4 +19,8 @@ regexes = [
   '''^owner-secret$''',
   # Moto stand-in for an S3 access key and secret in unit tests.
   '''^minioadmin$''',
+  # Fake MFA key in a settings test: base64 of "fake-key-for-tests-only-32-bytes".
+  '''^ZmFrZS1rZXktZm9yLXRlc3RzLW9ubHktMzItYnl0ZXM=$''',
+  # The published RFC 6238 test secret, base32.
+  '''^GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ$''',
 ]

@@ -11,6 +11,7 @@ pytest.importorskip("PIL")
 
 from fastapi.testclient import TestClient
 
+from tests.support import stored_keys
 from tests.test_upload_drawers import _open, _pdf, _picture, _upload, client  # noqa: F401
 
 _DANA = ["השם הפרטי", "דנה", "שם המשפחה", "כהן", "1 0000000 9"]
@@ -38,7 +39,7 @@ def _document_id(workspace: dict, name: str) -> str:
 
 
 def _stored_files(tmp_path: Path) -> int:
-    return sum(1 for item in (tmp_path / "storage").rglob("*") if item.is_file())
+    return len(stored_keys(tmp_path))
 
 
 def _office_sets(client: TestClient, case_id: str, key: str, value: str) -> None:

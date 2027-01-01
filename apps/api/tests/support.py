@@ -1,6 +1,28 @@
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 
+from app.core.config import get_settings
+from app.services.object_store import S3ObjectStore
+
 PASSWORD = "correct-horse-battery"
+
+
+def stored_keys(tmp_path: Path) -> list[str]:
+    """Every object key in the active storage, sorted: the local directory, or the S3 bucket.
+
+    The bucket is shared by the whole run, so on S3 compare before and after, or filter by id.
+    """
+    settings = get_settings()
+    if settings.storage_backend == "s3":
+        pages = S3ObjectStore(settings)._s3().get_paginator("list_objects_v2").paginate(Bucket=settings.s3_bucket)
+        return sorted(item["Key"] for page in pages for item in page.get("Contents", []))
+    root = tmp_path / "storage"
+    return sorted(path.relative_to(root).as_posix() for path in root.rglob("*") if path.is_file())
+
+
+def stored_bytes(client: TestClient, key: str) -> bytes:
+    return client.portal.call(client.app.state.container.store.get_bytes, key)
 
 
 def api_routes(client: TestClient) -> set[tuple[str, str]]:

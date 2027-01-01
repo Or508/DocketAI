@@ -23,6 +23,7 @@ from app.models.case import Case
 from app.models.document import Document
 from app.services.storage_migration import migrate_storage
 from tests.test_certificate import _PNG, _ready
+from tests.support import stored_keys
 
 _PDF = (
     b"%PDF-1.4\n"
@@ -174,8 +175,7 @@ def test_failed_put_during_signing_leaves_the_case_unsigned(client: TestClient, 
     created = client.post(f"/cases/{case_id}/signing-links")
     assert created.status_code == 201, created.text
     token = created.json()["url"].rstrip("/").rsplit("/", 1)[-1]
-    root = tmp_path / "storage"
-    before = {path.relative_to(root).as_posix() for path in root.rglob("*") if path.is_file()}
+    before = set(stored_keys(tmp_path))
 
     async def fail(key, path, content_type):
         raise RuntimeError("put failed")
@@ -187,7 +187,7 @@ def test_failed_put_during_signing_leaves_the_case_unsigned(client: TestClient, 
             headers={"Authorization": f"Bearer {token}"},
             json={"signature_png_base64": _PNG, "review_digest": client.get("/portal", headers={"Authorization": f"Bearer {token}"}).json()["review_digest"], "consent": True},
         )
-    after = {path.relative_to(root).as_posix() for path in root.rglob("*") if path.is_file()}
+    after = set(stored_keys(tmp_path))
     assert after == before
     opened = client.get("/portal", headers={"Authorization": f"Bearer {token}"})
     assert opened.status_code == 200
@@ -195,11 +195,9 @@ def test_failed_put_during_signing_leaves_the_case_unsigned(client: TestClient, 
     assert client.get(f"/cases/{case_id}").json()["case"]["status"] != "signed"
 
 
-@pytest.mark.local_storage
 def test_failed_signing_commit_keeps_the_objects(client: TestClient, tmp_path: Path) -> None:
     case_id = _ready(client, tmp_path, name="Keep", client_name="Dana")
-    root = tmp_path / "storage"
-    before = {path.relative_to(root).as_posix() for path in root.rglob("*") if path.is_file()}
+    before = set(stored_keys(tmp_path))
     original = AsyncSession.commit
 
     async def fail(self):
@@ -211,7 +209,7 @@ def test_failed_signing_commit_keeps_the_objects(client: TestClient, tmp_path: P
             _sign(client, case_id)
     finally:
         AsyncSession.commit = original
-    after = {path.relative_to(root).as_posix() for path in root.rglob("*") if path.is_file()}
+    after = set(stored_keys(tmp_path))
     created = after - before
     assert created
     assert any(path.endswith("/signed.pdf") for path in created)

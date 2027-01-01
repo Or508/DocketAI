@@ -272,7 +272,9 @@ jobs:
           python -m pip install --upgrade pip setuptools
           python -m pip install -e .
           python -m pip install pip-audit==2.10.1
-          pip-audit --skip-editable
+          # CVE-2026-137940: crash in Pillow's ImageMath, which the API never uses. No fixed release
+          # exists yet (13.0.0 is the latest). Remove the exception once there is one.
+          pip-audit --skip-editable --ignore-vuln CVE-2026-137940
 
       - name: Audit npm packages
         run: |

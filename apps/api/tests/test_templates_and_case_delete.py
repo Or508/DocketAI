@@ -13,7 +13,7 @@ pytest.importorskip("PIL")
 from fastapi.testclient import TestClient
 
 from app.core.config import get_settings
-from tests.support import SignedOut, authenticate
+from tests.support import SignedOut, authenticate, stored_keys
 from tests.test_bl6101_sanity_drill import _auth, _bl_form, _open, _ready, _sign_body, _sources, _token
 
 _BL_TITLE = "בל/6101 – דיווח רב-שנתי לביטוח לאומי"
@@ -65,8 +65,8 @@ def _templates(client: TestClient, headers: dict[str, str] | None = None) -> dic
     return {item["process_type"]: item for item in response.json()}
 
 
-def _stored(tmp_path: Path, case_id: str) -> list[Path]:
-    return [path for path in (tmp_path / "storage").rglob("*") if path.is_file() and case_id in path.as_posix()]
+def _stored(tmp_path: Path, case_id: str) -> list[str]:
+    return [key for key in stored_keys(tmp_path) if case_id in key]
 
 
 def _rows(tmp_path: Path, case_id: str) -> dict[str, int]:
@@ -270,7 +270,7 @@ def test_a_signed_case_cannot_be_deleted_until_it_is_reopened(client: TestClient
 
     # Reopened, it is a draft again and may go, along with the superseded packet.
     assert client.post(f"/cases/{case_id}/reopen").status_code == 200
-    assert any("/signed/" in path.as_posix() for path in _stored(tmp_path, case_id))
+    assert any("/signed/" in key for key in _stored(tmp_path, case_id))
     assert client.delete(f"/cases/{case_id}").status_code == 204
     assert _stored(tmp_path, case_id) == []
     assert _rows(tmp_path, case_id) == {"cases": 0, "documents": 0, "audit_logs": 0, "signing_links": 0}

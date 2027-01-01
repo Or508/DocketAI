@@ -92,6 +92,11 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    # Revision 0010 leaves these in place because start-up also creates them. They point at cases.
+    tables = set(sa.inspect(op.get_bind()).get_table_names())
+    for table in ("outbound_messages", "case_outreach", "intake_links", "case_notes"):
+        if table in tables:
+            op.drop_table(table)
     op.drop_table("audit_logs")
     op.drop_table("documents")
     op.drop_table("cases")

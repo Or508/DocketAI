@@ -23,6 +23,7 @@ from app.domain.signing_links import hash_token
 from app.models.audit_log import AuditLog
 from app.models.case import Case
 from app.models.signing_link import SigningLink
+from tests.support import stored_keys
 
 _PNG = base64.b64encode(
     base64.b64decode(
@@ -389,7 +390,6 @@ def test_office_signing_closes_an_open_link(client: TestClient, tmp_path: Path) 
     assert client.portal.call(reason) == "signed_by_office"
 
 
-@pytest.mark.local_storage
 def test_chat_cap_preview_and_closed_portal_routes(client: TestClient, tmp_path: Path) -> None:
     case_id, document_ids = _ready(client, tmp_path)
     created = client.post(f"/cases/{case_id}/signing-links")
@@ -400,12 +400,11 @@ def test_chat_cap_preview_and_closed_portal_routes(client: TestClient, tmp_path:
     second = client.post("/portal/chat/stream", headers=_auth(token), json={"message": "again"})
     assert second.status_code == 429
 
-    storage = tmp_path / "storage"
-    before = sorted(path.relative_to(storage).as_posix() for path in storage.rglob("*") if path.is_file())
+    before = stored_keys(tmp_path)
     preview = client.get("/portal/preview", headers=_auth(token))
     assert preview.status_code == 200
     assert preview.headers["cache-control"] == "no-store"
-    after = sorted(path.relative_to(storage).as_posix() for path in storage.rglob("*") if path.is_file())
+    after = stored_keys(tmp_path)
     assert before == after
     opened = pymupdf.open(stream=preview.content)
     text = "\n".join(page.get_text() for page in opened)

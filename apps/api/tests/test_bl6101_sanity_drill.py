@@ -22,6 +22,7 @@ from app.domain.text_layout import contains_hebrew, shape_for_pdf
 from app.schemas.process import FieldSpec
 from app.services.flat_form import read_flat_anchors, signature_box
 from app.services.pdf_filler import _readback_matches
+from tests.support import stored_bytes, stored_keys
 
 _FONT = Path(__file__).resolve().parents[1] / "app" / "assets" / "fonts" / "Rubik-Regular.ttf"
 _PNG_B64 = (
@@ -262,8 +263,8 @@ def _audit_value(database: Path, case_id: str) -> dict:
     raise AssertionError("fill_and_sign audit row was not stored")
 
 
-def _signed_objects(storage: Path) -> list[Path]:
-    return [path for path in storage.rglob("*") if path.is_file() and "signed" in path.parts]
+def _signed_objects(tmp_path: Path) -> list[str]:
+    return [key for key in stored_keys(tmp_path) if "/signed/" in key]
 
 
 def _read_back(pdf: bytes, form_path: Path, values: dict[str, str]) -> None:
@@ -525,8 +526,8 @@ def test_the_office_signs_the_uploaded_form(client: TestClient, tmp_path: Path) 
         assert len(inside) == 1
     finally:
         opened.close()
-    stored_form = next(path for path in _signed_objects(tmp_path / "storage") if path.name == "form.pdf")
-    assert hashlib.sha256(stored_form.read_bytes()).hexdigest() == audit["content_sha256"]
+    stored_form = next(key for key in _signed_objects(tmp_path) if case_id in key and key.endswith("/form.pdf"))
+    assert hashlib.sha256(stored_bytes(client, stored_form)).hexdigest() == audit["content_sha256"]
 
 
 def test_the_marked_form_needs_no_document_type_to_sign(client: TestClient, tmp_path: Path) -> None:
@@ -584,30 +585,30 @@ def test_portal_sign_rejects_a_digest_from_before_an_office_edit(
 
 def test_signing_requires_exactly_one_marked_form(client: TestClient, tmp_path: Path) -> None:
     unmarked, _form_id = _ready(client, tmp_path, mark=False)
-    before = _signed_objects(tmp_path / "storage")
+    before = _signed_objects(tmp_path)
     missing = client.post(f"/cases/{unmarked}/fill-and-sign", json=_sign_body())
     assert missing.status_code == 409, missing.text
     assert "Mark exactly one uploaded form" in missing.text
-    assert _signed_objects(tmp_path / "storage") == before
+    assert _signed_objects(tmp_path) == before
 
     doubled, _ids = _ready(client, tmp_path, forms=2)
     refused = client.post(f"/cases/{doubled}/fill-and-sign", json=_sign_body())
     assert refused.status_code == 409, refused.text
     assert "Mark exactly one uploaded form" in refused.text
-    assert _signed_objects(tmp_path / "storage") == before
+    assert _signed_objects(tmp_path) == before
 
 
 def test_a_value_that_does_not_fit_is_refused_and_stores_nothing(
     client: TestClient, tmp_path: Path
 ) -> None:
     case_id, _form_id = _ready(client, tmp_path, narrow=True)
-    before = _signed_objects(tmp_path / "storage")
+    before = _signed_objects(tmp_path)
     refused = client.post(f"/cases/{case_id}/fill-and-sign", json=_sign_body())
     assert refused.status_code == 422, refused.text
     assert "could not be written" in refused.text
     workspace = client.get(f"/cases/{case_id}")
     assert workspace.json()["case"]["status"] != "signed"
-    assert _signed_objects(tmp_path / "storage") == before
+    assert _signed_objects(tmp_path) == before
 
 
 def test_onboarding_still_signs_its_template(client: TestClient, tmp_path: Path) -> None:

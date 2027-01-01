@@ -17,7 +17,7 @@ from app.core.time import utcnow
 from app.domain.enums import CaseStatus
 from app.models.case import Case
 from app.models.organization import Organization
-from tests.support import SignedOut, authenticate
+from tests.support import SignedOut, authenticate, stored_keys
 
 DEMO_EMAIL = "בדמו אפשר לשלוח רק בוואטסאפ, כדי שלא יישלחו מיילים לאנשים אמיתיים."
 CAP = "הגעתם למכסת הדמו להיום. אפשר לנסות שוב מחר."
@@ -133,8 +133,7 @@ def test_cleanup_removes_only_the_expired_demo(client: TestClient, tmp_path: Pat
 
     demo_org = client.portal.call(mark)
     assert org_id is None or str(org_id) == demo_org
-    stored = [path for path in (tmp_path / "storage").rglob("*") if path.is_file()]
-    assert any(demo_org in path.as_posix() for path in stored)
+    assert any(demo_org in key for key in stored_keys(tmp_path))
 
     async def sweep() -> int:
         from app.services.demo_service import delete_expired_demos
@@ -146,8 +145,7 @@ def test_cleanup_removes_only_the_expired_demo(client: TestClient, tmp_path: Pat
     assert gone.status_code == 401
     assert {row["id"] for row in _cases(client, kept["token"])}
     assert {row["id"] for row in client.get("/cases").json()} == real
-    left = [path for path in (tmp_path / "storage").rglob("*") if path.is_file() and demo_org in path.as_posix()]
-    assert left == []
+    assert [key for key in stored_keys(tmp_path) if demo_org in key] == []
 
     async def still_there() -> bool:
         from app.db.session import session_scope

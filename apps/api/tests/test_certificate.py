@@ -21,7 +21,7 @@ from reportlab.pdfgen import canvas
 from app.db.session import session_scope
 from app.domain.certificate import format_times
 from app.models.case import Case
-from app.services.storage_paths import resolve_stored
+from tests.support import stored_bytes, stored_keys
 
 _PNG = base64.b64encode(
     base64.b64decode(
@@ -120,7 +120,6 @@ def test_zone_abbreviations() -> None:
     assert january[1].endswith("IST")
 
 
-@pytest.mark.local_storage
 def test_signed_packet_carries_a_certificate(client: TestClient, tmp_path: Path) -> None:
     case_id = _ready(client, tmp_path, name="HIDDEN-CASE-LABEL", client_name="נועה לוי")
     transport = client._transport
@@ -174,8 +173,7 @@ def test_signed_packet_carries_a_certificate(client: TestClient, tmp_path: Path)
     assert local in text
 
     stored = client.portal.call(_column, case_id)
-    form = resolve_stored(tmp_path / "storage", stored.content_path)
-    assert hashlib.sha256(form.read_bytes()).hexdigest() == audit["content_sha256"]
+    assert hashlib.sha256(stored_bytes(client, stored.content_path)).hexdigest() == audit["content_sha256"]
     assert audit["content_sha256"] != audit["file_sha256"]
 
     one = client.get(f"/cases/{case_id}/certificate")
@@ -278,17 +276,15 @@ def test_older_packet_has_no_certificate(client: TestClient, tmp_path: Path) -> 
     assert client.get(f"/cases/{case_id}/certificate").status_code == 404
 
 
-@pytest.mark.local_storage
 def test_field_change_clears_the_certificate_and_retains_the_file(client: TestClient, tmp_path: Path) -> None:
     case_id = _ready(client, tmp_path, name="Mutable", client_name="Dana")
     signed = _sign_office(client, case_id)
     assert signed.status_code == 200, signed.text
     stored = client.portal.call(_column, case_id)
-    form = resolve_stored(tmp_path / "storage", stored.content_path)
-    assert form.is_file()
+    assert stored.content_path in stored_keys(tmp_path)
     changed = client.post(f"/cases/{case_id}/fields", json={"key": "full_name", "value": "Noa Levi"})
     assert changed.status_code == 200, changed.text
-    assert form.is_file()
+    assert stored.content_path in stored_keys(tmp_path)
     cleared = client.portal.call(_column, case_id)
     assert cleared.certificate_data is None
     assert cleared.case_reference == stored.case_reference
